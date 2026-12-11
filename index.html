@@ -444,7 +444,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     </div>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll" disabled>Xoá mục đã chọn</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:50</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:55</p>
 </section>
 </div>
 
@@ -571,7 +571,7 @@ async function setNames(n){if(local){S.names=n;lsSave();render();return}await db
 function ready(msg){S.ready=true;status(msg);render();fTot()}
 function goLocal(){local=true;lsLoad();try{S.ai=JSON.parse(localStorage.getItem('ctc-ai')||'{}')}catch(e){}ready('Chế độ thử: dữ liệu chỉ lưu trên trình duyệt này.')}
 const FB={apiKey:"AIzaSyBFdz3cMGlQ4jOl0lvuuAJeCu83DDtlEf0",authDomain:"chi-tieu-chung-a0cfe.firebaseapp.com",projectId:"chi-tieu-chung-a0cfe",storageBucket:"chi-tieu-chung-a0cfe.firebasestorage.app",messagingSenderId:"854016541693",appId:"1:854016541693:web:a983b55eaae0a1126e8f94"};
-try{S.who=localStorage.getItem('ctc-who')||''}catch(e){}
+try{S.who=localStorage.getItem('ctc-who2')||'';localStorage.removeItem('ctc-who')}catch(e){}
 (async()=>{await null;
   if(!window.firebase){goLocal();return}
   const t=setTimeout(()=>{if(!S.ready)status('Chưa kết nối được dữ liệu. Kiểm tra mạng rồi tải lại trang.')},10000);
@@ -967,12 +967,12 @@ $('#resetAll').onclick=async()=>{const sel=[...document.querySelectorAll('[data-
 $('#pSave').onclick=async()=>{const d=$('#pD').value,a=money($('#pA').value);if(!d||!a){status('Nhập ngày và số tiền đã trả.');return}
   try{await saveDebt({...S.debt,paid:[...(S.debt.paid||[]),{id:newId(),date:d,amount:a}]});$('#pA').value='';status('Đã ghi '+S.names.other+' trả '+fmt(a)+'.');log('Ghi '+S.names.other+' đã trả '+fmt(a)+' ngày '+d.split('-').reverse().join('/'),{view:'debt'})}catch(e){status('Không lưu được.')}};
 /* ---------- who / Hào mode ---------- */
-function setWho(w){S.who=w;try{localStorage.setItem('ctc-who',w)}catch(e){}document.body.classList.toggle('hao',w==='other');render()}
+function setWho(w){S.who=w;try{localStorage.setItem('ctc-who2',w)}catch(e){}document.body.classList.toggle('hao',w==='other');render()}
 document.body.classList.toggle('hao',S.who==='other');
 function askWho(){$('#wMe').textContent=S.names.me+' (người tạo hóa đơn)';$('#wOt').textContent=S.names.other+' (chỉ chọn món của mình)';$('#whoDlg').hidden=false}
 $('#wOt').onclick=()=>{$('#whoDlg').hidden=true;setWho('other')};
-$('#wMe').onclick=async()=>{$('#whoDlg').hidden=true;if(S.pin&&!await needPin('Xác nhận','Nhập mã PIN để dùng với tư cách '+S.names.me+'.')){askWho();return}setWho('me')};
-$('#whoSwitch').onclick=async()=>{if(S.who==='other'){if(!S.pin){status('Chưa có mã PIN. Hãy mở app trên máy của '+S.names.me+' để đặt mã trước.');return}
+$('#wMe').onclick=async()=>{$('#whoDlg').hidden=true;if(await needPin('Xác nhận','Nhập mã PIN để dùng với tư cách '+S.names.me+'.'))setWho('me')};
+$('#whoSwitch').onclick=async()=>{if(S.who==='other'){
     if(await needPin('Chuyển sang '+S.names.me,'Chỉ '+S.names.me+' mới đổi được tư cách. Nhập mã PIN.'))setWho('me')}else setWho('other')};
 /* ---------- presence: log when Hào opens the app ---------- */
 function cleanLog(){if(!db)return;try{if(localStorage.getItem('ctc-clean1'))return}catch(e){}
