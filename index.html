@@ -203,6 +203,8 @@ label.up svg{width:26px;height:26px}
 .dwarn{margin:4px 0 0;font-size:12px;line-height:1.35;color:var(--kfm);font-weight:600}.dwarn::before{content:'⚠ '}
 .aistat .ais{font-weight:700;font-size:16px;margin:2px 0 6px}.aistat .ais.ok{color:var(--bhx)}.aistat .ais.bad{color:var(--brick)}
 .aistat .air{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}.aistat .air b{text-align:right}
+.rsl{display:grid;gap:6px;margin-top:8px}.rck{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);font-size:15px}
+.rck input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:var(--brick);flex:none}.rck small{display:block;color:var(--mute);font-size:13px}.rck:has(input:checked){border-color:var(--brick);background:light-dark(#fdf0ed,#2a1a17)}
 .slb{font-style:normal;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}
 .slbtn{min-height:30px;padding:0 8px;background:light-dark(#fff,#2a2622);color:var(--kfm);border-color:var(--kfm);vertical-align:1px}
 .aisl{display:block;width:100%;min-height:42px;margin:6px 0 4px;font-size:14px;font-weight:600;border:1px solid var(--kfm);color:var(--kfm);background:var(--panel)}
@@ -438,10 +440,16 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
   </div>
   <div class="card names own">
     <h3 style="margin:0 0 6px">Reset dữ liệu</h3>
-    <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
-    <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
+    <p class="hint" style="font-size:14px">Tick vào những phần muốn xoá. Tên hai người, mã PIN và API key luôn được giữ lại. Không hoàn tác được.</p>
+    <div class="rsl">
+      <label class="rck"><input type="checkbox" data-rs="bills"><span><b>Hóa đơn</b><small>Tất cả hóa đơn, tiền mượn, tiền trọ và ảnh hóa đơn</small></span></label>
+      <label class="rck"><input type="checkbox" data-rs="debt"><span><b>Số nợ</b><small>Nợ các tháng cũ, nợ từ trước và các khoản đã trả</small></span></label>
+      <label class="rck"><input type="checkbox" data-rs="log"><span><b>Lịch sử</b><small>Toàn bộ lịch sử nhập liệu và truy cập</small></span></label>
+      <label class="rck"><input type="checkbox" data-rs="noti"><span><b>Thông báo</b><small>Xoá danh sách thông báo, số đỏ trên chuông về 0</small></span></label>
+    </div>
+    <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll" disabled>Xoá mục đã chọn</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:15</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:25</p>
 </section>
 </div>
 
@@ -558,7 +566,7 @@ const billLab=b=>(b.store||'Hóa đơn')+' '+b.date.split('-').reverse().slice(0
 let SEEN={};try{SEEN=JSON.parse(localStorage.getItem('ctc-seen')||'null')||{}}catch(e){}
 if(!SEEN._base){SEEN._base=Date.now();try{localStorage.setItem('ctc-seen',JSON.stringify(SEEN))}catch(e){}}
 const saveSeen=()=>{try{localStorage.setItem('ctc-seen',JSON.stringify(SEEN))}catch(e){}};
-const isNew=b=>{const who=b.updBy||b.by||'me',t=b.updatedAt||0;return S.who&&who!==S.who&&t>Math.max(SEEN._base||0,SEEN[b.id]||0)};
+const isNew=b=>{const who=b.updBy||b.by||'me',t=b.updatedAt||0;return S.who&&who!==S.who&&t>Math.max(SEEN._base||0,SEEN[b.id]||0,S.notiClear||0)};
 function markSeen(b){if(b&&isNew(b)){SEEN[b.id]=b.updatedAt||Date.now();saveSeen()}}
 async function saveBill(b){b={...b,updBy:S.who||'me'};if(!allBills().some(x=>x.id===b.id))b.createdAt=b.updatedAt||Date.now();else{const o=allBills().find(x=>x.id===b.id);if(o&&o.createdAt)b.createdAt=o.createdAt}const m0=(b.date||'').slice(0,7);if(!local&&!isRecent(m0)){S.old[m0]=(S.old[m0]||[]).filter(x=>x.id!==b.id).concat(b);setTimeout(()=>{Object.keys(S.old).forEach(m=>loadMonth(m,true))},800)}if(local){S.bills=S.bills.filter(x=>x.id!==b.id).concat(b);lsSave();render();return}await db.doc('bills/'+b.id).set(b)}
 async function delBill(id){if(local){S.bills=S.bills.filter(x=>x.id!==id);lsSave();render();return}await db.doc('bills/'+id).delete();Object.keys(S.old).forEach(m=>{if(S.old[m])S.old[m]=S.old[m].filter(x=>x.id!==id)});syncSoon()}
@@ -584,6 +592,7 @@ try{S.who=localStorage.getItem('ctc-who')||''}catch(e){}
   db.doc('meta/ai').onSnapshot(s=>{S.sharedKey=s.exists?(s.data().key||''):'';if(S.ready&&S.view==='set')render()},fail);
   db.doc('meta/aiUsage').onSnapshot(s=>{S.ai=s.exists?{...s.data()}:{};if(S.ready&&S.view==='set')renderAI()},fail);
   db.doc('meta/presence').onSnapshot(s=>{S.presence=s.exists?{...s.data()}:{};if(S.ready&&S.view==='set')renderSetExtra()},fail);
+  db.doc('meta/noti').onSnapshot(s=>{S.notiClear=s.exists?+s.data().clearedAt||0:0;if(S.ready)render()},fail);
   db.doc('meta/names').onSnapshot(s=>{if(s.exists){S.names={...S.names,...s.data()};if(S.ready)render()}},fail);
 })();
 /* ---------- images kept in meta/img_* ---------- */
@@ -732,7 +741,7 @@ const segHtml=(sel,data)=>{const M=esc(S.names.me),N=esc(S.names.other);
 const dLabel=s=>{const[y,m,d]=s.split('-').map(Number);return{d,wd:WD[new Date(y,m-1,d).getDay()],full:WD[new Date(y,m-1,d).getDay()]+', '+d+'/'+m+'/'+y}};
 function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;document.title=(n?'('+n+') ':'')+'Chi tiêu chung';const bd=$('#badge');bd.hidden=!n;bd.textContent=n>9?'9+':n;mascot(n)}
   if(S.view==='noti'){const otherW=S.who==='other'?'me':'other',nm=w=>w==='other'?S.names.other:S.names.me;
-    const list=S.bills.filter(b=>(b.updBy||b.by||'me')!==S.who).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,30);
+    const list=S.bills.filter(b=>(b.updBy||b.by||'me')!==S.who&&(b.updatedAt||0)>(S.notiClear||0)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,30);
     const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'vừa xong':m<60?m+' phút trước':m<1440?Math.round(m/60)+' giờ trước':Math.round(m/1440)+' ngày trước'};
     $('#notiAll').hidden=!list.some(isNew);
     $('#notiList').innerHTML=list.length?list.map(b=>{const c=calc(b),nw=isNew(b),L=b.date.split('-').reverse().slice(0,2).join('/'),kind=b.kind==='loan'?'khoản mượn':b.kind==='rent'?'tiền trọ':'hóa đơn';
@@ -950,11 +959,19 @@ async function setNewPin(){const a=await askPin('Đặt mã PIN mới','Nhập 4
 async function needPin(title,msg){if(!S.pin){status('Bạn cần đặt mã PIN trước.');if(!await setNewPin())return false}
   const p=await askPin(title,msg);if(p===null)return false;if(await hashPin(p)===S.pin)return true;status('Sai mã PIN.');return false}
 $('#pinSet').onclick=async()=>{if(S.pin&&!await needPin('Đổi mã PIN','Nhập mã PIN hiện tại.'))return;await setNewPin()};
-$('#resetAll').onclick=async()=>{if(!await needPin('Reset toàn bộ dữ liệu','Tất cả hóa đơn và số nợ cũ sẽ bị xoá vĩnh viễn. Nhập mã PIN để tiếp tục.'))return;
-  status('Đang xoá dữ liệu…');
-  try{if(local){S.bills=[];S.settle={};S.debt={opening:0,manual:{},paid:[]};lsSave()}
-    else{{const all=await db.collection('bills').get();for(const d of all.docs)await d.ref.delete()}S.old={};await db.doc('meta/months').delete().catch(()=>{});for(const k of Object.keys(S.settle))await db.doc('settlements/'+k).delete();await db.doc('meta/debt').delete();S.debt={opening:0,manual:{},paid:[]}}
-    go('list');status('Đã reset toàn bộ dữ liệu.');log('Reset toàn bộ dữ liệu')}catch(e){status('Reset chưa xong: '+(e&&e.message||e))}};
+document.querySelectorAll('[data-rs]').forEach(c=>c.addEventListener('change',()=>{$('#resetAll').disabled=![...document.querySelectorAll('[data-rs]')].some(x=>x.checked)}));
+$('#resetAll').onclick=async()=>{const sel=[...document.querySelectorAll('[data-rs]')].filter(x=>x.checked).map(x=>x.dataset.rs);if(!sel.length)return;
+  const LB={bills:'hóa đơn',debt:'số nợ',log:'lịch sử',noti:'thông báo'},what=sel.map(k=>LB[k]).join(', ');
+  if(!await needPin('Xoá '+what,'Sẽ xoá vĩnh viễn: '+what+'. Nhập mã PIN để xác nhận.'))return;
+  try{if(local){if(sel.includes('bills')){S.bills=[];S.settle={}}if(sel.includes('debt'))S.debt={opening:0,manual:{},paid:[]};if(sel.includes('log'))S.log=[];lsSave()}
+    else{if(sel.includes('bills')){const all=await db.collection('bills').get();for(const d of all.docs){const im=d.data().img;if(im&&/^img_/.test(im))await db.doc('meta/'+im).delete().catch(()=>{});await d.ref.delete()}
+        S.old={};await db.doc('meta/months').delete().catch(()=>{});for(const k of Object.keys(S.settle))await db.doc('settlements/'+k).delete()}
+      if(sel.includes('debt')){await db.doc('meta/debt').delete();S.debt={opening:0,manual:{},paid:[]}}
+      if(sel.includes('log')){const all=await db.collection('log').get();for(const d of all.docs)await d.ref.delete()}
+      if(sel.includes('noti'))await db.doc('meta/noti').set({clearedAt:Date.now()})}
+    if(sel.includes('noti')){S.notiClear=Date.now();S.bills.forEach(markSeen)}
+    document.querySelectorAll('[data-rs]').forEach(x=>x.checked=false);$('#resetAll').disabled=true;
+    if(!sel.includes('log')||sel.length>1)log('Xoá dữ liệu: '+what);go('list')}catch(e){status('Xoá chưa xong: '+(e&&e.message||e))}};
 $('#pSave').onclick=async()=>{const d=$('#pD').value,a=money($('#pA').value);if(!d||!a){status('Nhập ngày và số tiền đã trả.');return}
   try{await saveDebt({...S.debt,paid:[...(S.debt.paid||[]),{id:newId(),date:d,amount:a}]});$('#pA').value='';status('Đã ghi '+S.names.other+' trả '+fmt(a)+'.');log('Ghi '+S.names.other+' đã trả '+fmt(a)+' ngày '+d.split('-').reverse().join('/'),{view:'debt'})}catch(e){status('Không lưu được.')}};
 $('#delDebt').onclick=async()=>{const v=$('#delSel').value;if(!v)return;const lab=$('#delSel').selectedOptions[0].textContent;
