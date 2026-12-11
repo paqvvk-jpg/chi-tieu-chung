@@ -201,6 +201,8 @@ label.up svg{width:26px;height:26px}
 .it .h{display:grid;grid-template-columns:minmax(0,1fr) 3.4em 7em 40px;gap:6px;margin-bottom:8px}
 .slin{text-align:center;padding:0 4px}
 .dwarn{margin:4px 0 0;font-size:12px;line-height:1.35;color:var(--kfm);font-weight:600}.dwarn::before{content:'⚠ '}
+.aistat .ais{font-weight:700;font-size:16px;margin:2px 0 6px}.aistat .ais.ok{color:var(--bhx)}.aistat .ais.bad{color:var(--brick)}
+.aistat .air{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}.aistat .air b{text-align:right}
 .slb{font-style:normal;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}
 .slbtn{min-height:30px;padding:0 8px;background:light-dark(#fff,#2a2622);color:var(--kfm);border-color:var(--kfm);vertical-align:1px}
 .aisl{display:block;width:100%;min-height:42px;margin:6px 0 4px;font-size:14px;font-weight:600;border:1px solid var(--kfm);color:var(--kfm);background:var(--panel)}
@@ -403,6 +405,8 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
   </div>
   <div class="card names">
     <h3 style="margin:0 0 6px">API key Gemini (AI đọc hóa đơn)</h3>
+    <div id="aiStat" class="aistat"></div>
+    <div class="acts" style="margin:6px 0 12px"><button id="aiPing">Kiểm tra ngay</button></div>
     <p class="hint" id="keyInfo" style="font-size:14px"></p>
     <input id="keyIn" type="password" autocomplete="off" placeholder="Dán key AIza… vào đây" style="margin-top:8px">
     <div class="acts" style="margin-top:10px"><button class="pri own" id="keyShare">Lưu key dùng chung</button><button id="keySave">Chỉ lưu trên máy này</button></div>
@@ -436,7 +440,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 01:10</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 01:25</p>
 </section>
 </div>
 
@@ -561,7 +565,7 @@ async function setSettle(m,v){if(local){if(v)S.settle[m]=v;else delete S.settle[
   if(v)await db.doc('settlements/'+m).set(v);else await db.doc('settlements/'+m).delete()}
 async function setNames(n){if(local){S.names=n;lsSave();render();return}await db.doc('meta/names').set(n)}
 function ready(msg){S.ready=true;status(msg);render();fTot()}
-function goLocal(){local=true;lsLoad();ready('Chế độ thử: dữ liệu chỉ lưu trên trình duyệt này.')}
+function goLocal(){local=true;lsLoad();try{S.ai=JSON.parse(localStorage.getItem('ctc-ai')||'{}')}catch(e){}ready('Chế độ thử: dữ liệu chỉ lưu trên trình duyệt này.')}
 const FB={apiKey:"AIzaSyBFdz3cMGlQ4jOl0lvuuAJeCu83DDtlEf0",authDomain:"chi-tieu-chung-a0cfe.firebaseapp.com",projectId:"chi-tieu-chung-a0cfe",storageBucket:"chi-tieu-chung-a0cfe.firebasestorage.app",messagingSenderId:"854016541693",appId:"1:854016541693:web:a983b55eaae0a1126e8f94"};
 try{S.who=localStorage.getItem('ctc-who')||''}catch(e){}
 (async()=>{await null;
@@ -577,6 +581,7 @@ try{S.who=localStorage.getItem('ctc-who')||''}catch(e){}
   db.doc('meta/pin').onSnapshot(s=>{S.pin=s.exists?(s.data().hash||''):'';if(S.ready)render()},fail);
   db.collection('log').orderBy('at','desc').limit(100).onSnapshot(s=>{S.log=s.docs.map(x=>x.data()).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,300);if(S.ready&&S.view==='log')render()},fail);
   db.doc('meta/ai').onSnapshot(s=>{S.sharedKey=s.exists?(s.data().key||''):'';if(S.ready&&S.view==='set')render()},fail);
+  db.doc('meta/aiUsage').onSnapshot(s=>{S.ai=s.exists?{...s.data()}:{};if(S.ready&&S.view==='set')renderAI()},fail);
   db.doc('meta/names').onSnapshot(s=>{if(s.exists){S.names={...S.names,...s.data()};if(S.ready)render()}},fail);
 })();
 /* ---------- images kept in meta/img_* ---------- */
@@ -590,6 +595,22 @@ function hydrate(){document.querySelectorAll('img[data-img]').forEach(async el=>
 const localKey=()=>{try{return localStorage.getItem('ctc-gemini')||''}catch(e){return ''}};
 const aiKey=()=>localKey()||S.sharedKey||'';
 const b64=blob=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.onerror=j;f.readAsDataURL(blob)});
+/* ---------- AI usage tracking (shared in meta/aiUsage) ---------- */
+const ptDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
+const resetVN=()=>{const n=new Date(),pt=new Date(n.toLocaleString('en-US',{timeZone:'America/Los_Angeles'})),diff=n-pt,next=new Date(pt);next.setHours(24,0,0,0);return new Date(next.getTime()+diff)};
+S.ai={};
+function aiSave(p){const day=ptDay(),cur=S.ai.day===day?S.ai:{day,count:0};const d={...cur,...p,day};S.ai=d;if(S.view==='set')renderAI();if(db)db.doc('meta/aiUsage').set(d).catch(()=>{});else try{localStorage.setItem('ctc-ai',JSON.stringify(d))}catch(e){}}
+function aiOk(m){const day=ptDay();aiSave({count:(S.ai.day===day?S.ai.count||0:0)+1,okAt:Date.now(),okModel:m,blockAt:0,blockMsg:'',retryAt:0})}
+async function hit429(r,m){let msg='',retry=0;try{const j=await r.json(),e=j.error||{};msg=e.message||'';(e.details||[]).forEach(x=>{if(x.retryDelay)retry=parseFloat(x.retryDelay)||0})}catch(e){}
+  const daily=/per.?day|PerDay|daily/i.test(msg);aiSave({blockAt:Date.now(),blockModel:m,blockMsg:msg.slice(0,200),retryAt:daily?resetVN().getTime():Date.now()+(retry||60)*1000,daily});return{code:'rate_limited'}}
+function renderAI(){const a=S.ai||{},day=ptDay(),cnt=a.day===day?a.count||0:0,el=$('#aiStat');if(!el)return;const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+  const blocked=a.retryAt&&a.retryAt>Date.now(),rs=resetVN();let h='';
+  h+=`<div class="ais ${blocked?'bad':aiKey()?'ok':''}">${!aiKey()?'⚪ Chưa có API key':blocked?'⛔ Đang hết lượt / quá tải':'✅ Sẵn sàng đọc hóa đơn'}</div>`;
+  {const last=new Date(rs.getTime()-864e5),same=last.getDate()===new Date().getDate();h+=`<div class="air"><span>Đã dùng từ ${pad(last.getHours())}:00 ${same?'hôm nay':'hôm qua'}</span><b>${cnt} lượt</b></div>`}
+  if(a.okAt)h+=`<div class="air"><span>Lần đọc thành công gần nhất</span><b>${hm(a.okAt)} · ${new Date(a.okAt).toLocaleDateString('vi-VN')}</b></div>`;
+  if(blocked)h+=`<div class="air"><span>Dự kiến dùng lại được</span><b>${a.daily?'sau '+hm(a.retryAt)+(new Date(a.retryAt).getDate()!==new Date().getDate()?' ngày mai':' hôm nay'):'khoảng '+hm(a.retryAt)}</b></div>`;
+  h+=`<p class="hint">Hạn mức miễn phí làm mới mỗi ngày lúc ${pad(rs.getHours())}:00 (giờ Việt Nam). Số lượt đếm trong app, có thể chênh nhẹ so với Google. Xem chính xác ở aistudio.google.com → Rate limit.</p>`;
+  el.innerHTML=h}
 const MODELS=[['gemini-2.5-flash',{thinkingConfig:{thinkingBudget:0}}],['gemini-2.5-flash-lite',{thinkingConfig:{thinkingBudget:0}}],['gemini-flash-latest',{thinkingConfig:{thinkingLevel:'low'}}],['gemini-flash-latest',{}],['gemini-2.0-flash',{}]];
 async function aiJson(prompt,blob){const key=aiKey();if(!key)throw{code:'nokey'};const data=await b64(blob);let last=null,start=0;
   try{start=Math.max(0,Math.min(MODELS.length-1,+localStorage.getItem('ctc-model')||0))}catch(e){}
@@ -598,14 +619,14 @@ async function aiJson(prompt,blob){const key=aiKey();if(!key)throw{code:'nokey'}
     try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:blob.type||'image/jpeg',data}}]}],generationConfig:{responseMimeType:'application/json',temperature:0,...extra}})})}
     catch(e){last={code:'net',message:'mất kết nối mạng'};continue}
-    if(r.status===429)throw{code:'rate_limited'};
+    if(r.status===429){last=await hit429(r,m);continue}
     if(r.status===403)throw{code:'badkey'};
     if(!r.ok){let msg='';try{msg=((await r.json()).error||{}).message||''}catch(e){}
       if(r.status===400&&/api key/i.test(msg))throw{code:'badkey'};
       last={code:'http',message:m+' '+r.status+(msg?': '+msg.slice(0,120):'')};continue}
     let txt='';try{const j=await r.json();txt=((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim()}catch(e){}
     txt=txt.replace(/^```(?:json)?\s*/,'').replace(/```\s*$/,'');const a=txt.indexOf('{'),b=txt.lastIndexOf('}');
-    try{const out=JSON.parse(a>=0?txt.slice(a,b+1):txt);try{localStorage.setItem('ctc-model',String(idx))}catch(e){}return out}
+    try{const out=JSON.parse(a>=0?txt.slice(a,b+1):txt);try{localStorage.setItem('ctc-model',String(idx))}catch(e){}aiOk(m);return out}
     catch(e){last={code:'parse',message:m+' trả về dữ liệu không đọc được'};continue}}
   throw last||{code:'model'}}
 const LINE_PROMPT=`Đọc ảnh hóa đơn mua hàng ở Việt Nam. Trả lời CHỈ bằng các dòng chữ thuần, không markdown, không giải thích, theo đúng thứ tự:
@@ -623,7 +644,7 @@ async function aiStream(prompt,blob,onLine){const key=aiKey();if(!key)throw{code
     try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':streamGenerateContent?alt=sse&key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:blob.type||'image/jpeg',data}},{text:prompt}]}],generationConfig:{temperature:0,...extra}})})}
     catch(e){last={code:'net',message:'mất kết nối mạng'};continue}
-    if(r.status===429)throw{code:'rate_limited'};if(r.status===403)throw{code:'badkey'};
+    if(r.status===429){last=await hit429(r,m);continue}if(r.status===403)throw{code:'badkey'};
     if(!r.ok||!r.body){let msg='';try{msg=((await r.json()).error||{}).message||''}catch(e){}
       if(r.status===400&&/api key/i.test(msg))throw{code:'badkey'};last={code:'http',message:m+' '+r.status+(msg?': '+msg.slice(0,120):'')};continue}
     try{localStorage.setItem('ctc-model',String(idx))}catch(e){}
@@ -633,7 +654,7 @@ async function aiStream(prompt,blob,onLine){const key=aiKey();if(!key)throw{code
       while((k=sse.indexOf('\n'))>=0){const ln=sse.slice(0,k).trim();sse=sse.slice(k+1);if(!ln.startsWith('data:'))continue;
         try{const j=JSON.parse(ln.slice(5));feed(((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join(''))}catch(e){}}}
     if(txt.trim()){n++;onLine(txt.trim())}
-    return{model:m,lines:n}}
+    aiOk(m);return{model:m,lines:n}}
   throw last||{code:'model'}}
 const aiErr=e=>e&&e.code==='nokey'?'Chưa có API key Gemini (vào Cài đặt để dán). Bạn nhập tay nhé.':e&&e.code==='rate_limited'?'AI đang hết lượt hoặc quá tải, thử lại sau ít phút hoặc nhập tay.':e&&e.code==='badkey'?'API key Gemini không hợp lệ, kiểm tra lại trong Cài đặt.':'Không đọc được ảnh'+(e&&e.message?' ('+e.message+')':'')+'. Thử lại hoặc nhập tay.';
 
@@ -733,7 +754,7 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
       return hd+(has?`<button class="lg lgb" data-bill="${esc(r.bill||'')}" data-view="${esc(r.view||'')}"><time class="num">${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${w}${esc(e.text)}${gone?' <i class="mute">(đã xoá)</i>':''}</span><b aria-hidden="true">›</b></button>`
         :`<div class="lg"><time class="num">${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${w}${esc(e.text)}</span></div>`)}).join('')
       :'<p class="empty">Chưa có thao tác nào được ghi lại.</p>'}
-  if(S.view==='set')renderSetExtra();
+  if(S.view==='set'){renderSetExtra();renderAI()}
   if(S.view==='set'){const ml=k=>{const[yy,mm]=k.split('-');return 'Tháng '+(+mm)+'/'+yy};const o=[];
     Object.keys(S.debt.manual||{}).sort().reverse().forEach(k=>o.push(['m:'+k,ml(k)+' · nợ +'+fmt(S.debt.manual[k])]));
     [...(S.debt.paid||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(p=>o.push(['p:'+p.id,'Đã trả '+String(p.date).split('-').reverse().join('/')+' · −'+fmt(p.amount)]));
@@ -1012,6 +1033,10 @@ async function runQty(x,blob,saveImgToo){status('AI đang đọc số lượng�
     await saveBill({...cur,items,img:img||cur.img||null,updatedAt:Date.now()});status('AI đã cập nhật số lượng cho '+n+' món.');log('AI cập nhật số lượng cho '+n+' món ('+billLab(cur)+')',{bill:cur.id})}
   catch(e){status(aiErr(e))}}
 $('#toNoti').onclick=()=>go('noti');
+$('#aiPing').onclick=async()=>{const b=$('#aiPing');if(!aiKey()){status('Chưa có API key.');return}b.disabled=true;b.textContent='Đang kiểm tra…';
+  const c=document.createElement('canvas');c.width=c.height=8;const blob=await new Promise(r=>c.toBlob(r,'image/jpeg'));
+  try{await aiJson('Trả về đúng JSON {"ok":true}',blob);status('')}catch(e){if(e&&e.code!=='rate_limited')status(aiErr(e))}
+  b.disabled=false;b.textContent='Kiểm tra ngay';renderAI()};
 
 /* ---------- 3D fluffy mascot (three.js, fur by shell texturing) ---------- */
 function start3D(){if(start3D.done)return;start3D.done=1;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
