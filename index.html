@@ -434,7 +434,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:30</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:35</p>
 </section>
 </div>
 
@@ -462,12 +462,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 @keyframes wavel{50%{transform:rotate(30deg)}}
 @keyframes jump{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(0) scale(1.12,.86)}50%{transform:translateY(-16px) scale(.94,1.08)}85%{transform:translateY(0) scale(1.1,.9)}}
 .masc{position:relative}
-.tip{position:fixed;z-index:50;width:min(320px,90vw);padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:13px;pointer-events:none;animation:tipin .12s ease-out}
-@keyframes tipin{from{opacity:0;transform:translateY(4px)}}
-.tip h4{margin:0 0 6px;font-size:14px}.tip ul{list-style:none;margin:0;padding:0}
-.tip li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:3px 0;border-top:1px dashed var(--line)}
-.tip li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tip .more{color:var(--mute);margin-top:4px}
-.tip .ow{font-size:11px;font-weight:600;border-radius:5px;padding:0 6px;background:var(--sh);color:#fff;white-space:nowrap}.tip .ow.me{background:var(--ink);color:var(--bg)}.tip .ow.other{background:var(--brick)}
+
 #tip{position:fixed;z-index:50;pointer-events:none;width:min(300px,80vw);padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.2);font-size:13px;line-height:1.35}
 #tip h4{margin:0 0 6px;font-size:14px}#tip .tr{display:flex;gap:6px;align-items:baseline;padding:3px 0;border-top:1px dashed var(--line)}#tip .tr span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tip .tw{font-size:11px;font-weight:600;border-radius:4px;padding:0 5px;color:#fff;background:var(--sh)}#tip .tw.me{background:var(--ink);color:var(--bg)}#tip .tw.other{background:var(--brick)}#tip .more{color:var(--mute);margin-top:4px}
@@ -498,7 +493,6 @@ body[data-season]:not([data-season=""]){background:var(--seasonTint,var(--bg))}.
 @keyframes pop{from{transform:scale(.6) translateX(-10px);opacity:0}}
 </style>
 <div id="seasonFx" aria-hidden="true"></div>
-<div id="tip" class="tip" hidden role="tooltip"></div>
 <div id="tip" role="tooltip" hidden></div>
 <div class="dlg" id="whoDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wT"><div class="card">
   <h3 id="wT">Bạn là ai?</h3><p class="mute" style="margin:0 0 6px">Chọn một lần, máy này sẽ nhớ.</p>
@@ -1007,15 +1001,7 @@ async function runQty(x,blob,saveImgToo){status('AI đang đọc số lượng�
     await saveBill({...cur,items,img:img||cur.img||null,updatedAt:Date.now()});status('AI đã cập nhật số lượng cho '+n+' món.');log('AI cập nhật số lượng cho '+n+' món ('+billLab(cur)+')',{bill:cur.id})}
   catch(e){status(aiErr(e))}}
 $('#toNoti').onclick=()=>go('noti');
-/* ---------- hover hint on bill rows (mouse only) ---------- */
-{const tip=$('#tip');let cur=null;const fine=matchMedia('(hover:hover) and (pointer:fine)');
-  const hide=()=>{tip.hidden=true;cur=null};
-  $('#days').addEventListener('mouseover',e=>{if(!fine.matches)return;const r=e.target.closest('.row');if(!r||r===cur)return;cur=r;const b=allBills().find(x=>x.id===r.dataset.open);if(!b){hide();return}
-    const M=esc(S.names.me),N=esc(S.names.other),lab={me:M,other:N,both:'Chia đôi'},max=10,it=b.items;
-    tip.innerHTML=`<h4>${esc(b.store||'Hóa đơn')} · ${it.length} món</h4><ul>${it.slice(0,max).map(i=>`<li><span class="nm">${esc(i.name)}${i.sl?` <span class="mute">×${esc(i.sl)}</span>`:''}</span><span class="num">${fmt(i.amount)}</span><span class="ow ${i.owner}">${lab[i.owner]||'?'}</span></li>`).join('')}</ul>${it.length>max?`<div class="more">và ${it.length-max} món khác…</div>`:''}`;
-    tip.hidden=false;const rc=r.getBoundingClientRect(),th=tip.offsetHeight,tw=tip.offsetWidth;let top=rc.bottom+6;if(top+th>innerHeight-8)top=Math.max(8,rc.top-th-6);
-    tip.style.top=top+'px';tip.style.left=Math.min(innerWidth-tw-8,Math.max(8,rc.left+rc.width/2-tw/2))+'px'});
-  $('#days').addEventListener('mouseleave',hide);window.addEventListener('scroll',hide,{passive:true});$('#days').addEventListener('click',hide)}
+
 /* ---------- 3D fluffy mascot (three.js, fur by shell texturing) ---------- */
 function start3D(){if(start3D.done)return;start3D.done=1;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   loadLib('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',()=>window.THREE).then(()=>{try{build3D()}catch(e){}}).catch(()=>{})}
