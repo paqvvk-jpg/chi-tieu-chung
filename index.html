@@ -107,7 +107,7 @@ label.up svg{width:26px;height:26px}
 </style>
 <section id="vList">
 <div class="masc" id="mascot" hidden>
-  <button class="mbody" id="mBody" aria-label="Xem thông báo"><canvas id="m3d" width="208" height="280" hidden></canvas><svg id="m2d" viewBox="0 -30 100 140" aria-hidden="true">
+  <button class="mbody" id="mBody" aria-label="Xem thông báo"><canvas id="m3d" width="280" height="280" hidden></canvas><svg id="m2d" viewBox="0 -30 100 140" aria-hidden="true">
   <defs>
     <filter id="fur" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5.5" xChannelSelector="R" yChannelSelector="G"/></filter>
     <filter id="furtex"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="8"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .35  0 0 0 .55 -.18"/><feComposite in2="SourceGraphic" operator="in"/></filter>
@@ -428,7 +428,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 23:55</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:05</p>
 </section>
 </div>
 
@@ -439,7 +439,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 </style>
 <style>
 .masc{display:flex;align-items:flex-end;gap:8px;margin:4px 0 12px;min-height:140px}.masc .bub{margin-bottom:34px}
-.mbody{flex:none;width:104px;height:140px;padding:0;border:0;background:none;min-height:0;animation:bob 1.5s ease-in-out infinite;transform-origin:50% 95%}
+.mbody{flex:none;width:140px;height:140px;margin:0 -18px 0 -14px;padding:0;border:0;background:none;min-height:0;animation:bob 1.5s ease-in-out infinite;transform-origin:50% 95%}
 .mbody svg,.mbody canvas{width:100%;height:100%;overflow:visible;display:block}.mbody canvas[hidden]{display:none}
 .mbody.is3d{animation:none!important}
 .m-eyes{animation:blink 3.2s infinite;transform-origin:50px 55px}
@@ -994,8 +994,8 @@ $('#toNoti').onclick=()=>go('noti');
 function start3D(){if(start3D.done)return;start3D.done=1;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   loadLib('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',()=>window.THREE).then(()=>{try{build3D()}catch(e){}}).catch(()=>{})}
 function build3D(){const T=window.THREE,cv=$('#m3d');const rd=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
-  rd.setPixelRatio(Math.min(2,devicePixelRatio||1));rd.setSize(104,140,false);
-  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,104/140,.1,50);cam.position.set(0,.6,7.4);cam.lookAt(0,.6,0);
+  rd.setPixelRatio(Math.min(2,devicePixelRatio||1));rd.setSize(140,140,false);
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,50);cam.position.set(0,.55,8.2);cam.lookAt(0,.55,0);
   sc.add(new T.HemisphereLight(0xffffff,0xb8a58a,.75));const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(2,3,4);sc.add(dl);
   const N=128,nd=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){const v=Math.random()*255;nd[i*4]=nd[i*4+1]=nd[i*4+2]=v;nd[i*4+3]=255}
   const noise=new T.DataTexture(nd,N,N,T.RGBAFormat);noise.wrapS=noise.wrapT=T.RepeatWrapping;noise.magFilter=T.NearestFilter;noise.needsUpdate=true;
@@ -1004,7 +1004,7 @@ function build3D(){const T=window.THREE,cv=$('#m3d');const rd=new T.WebGLRendere
   const furry=(geo,col,tip,len,rep,layers)=>{const g=new T.Group();for(let i=0;i<layers;i++){const L=i/(layers-1);
     const m=new T.ShaderMaterial({uniforms:{uOff:{value:L*len},uT:{value:0},uNoise:{value:noise},uLayer:{value:L},uCol:{value:new T.Color(col)},uTip:{value:new T.Color(tip)},uRep:{value:rep}},vertexShader:VS,fragmentShader:FS});
     const me=new T.Mesh(geo,m);me.renderOrder=i;g.add(me)}g.userData.mats=g.children.map(c=>c.material);return g};
-  const root=new T.Group();sc.add(root);const body=new T.Group();root.add(body);
+  const root=new T.Group();root.scale.setScalar(.86);sc.add(root);const body=new T.Group();root.add(body);
   const sph=new T.SphereGeometry(1,40,32);
   const B=furry(sph,0xf1e6d2,0xffffff,.12,22,16);B.scale.set(1.05,1.1,1);body.add(B);
   const ear=(x,r)=>{const e=new T.Group();const f=furry(sph,0xe2d2b8,0xfffbf3,.08,14,10);f.scale.set(.32,.4,.25);e.add(f);
