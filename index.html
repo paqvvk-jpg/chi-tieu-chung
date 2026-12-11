@@ -481,7 +481,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     </div>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll" disabled>Xoá mục đã chọn</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:30</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:40</p>
 </section>
 </div>
 
@@ -690,8 +690,13 @@ CUAHANG|<tên cửa hàng>|<ngày in trên hóa đơn, chép đúng như in: DD/
 MON|<tên món>|<số lượng>|<thành tiền>
 MON|<tên món>|<số lượng>|<thành tiền>
 (mỗi món một dòng, không bỏ sót món nào)
-TONG|<phí cộng thêm>|<giảm giá tổng>|<tổng khách phải trả>
-Quy tắc: số lượng là cột SL (ví dụ 2, hoặc 0,534 nếu cân ký). Số tiền là số nguyên VND không dấu chấm (32000). Thành tiền là số ở cột thành tiền (đã nhân số lượng, đã trừ khuyến mãi của món). Món giá 0 (quà tặng, phí giao hàng 0đ) thì bỏ qua. Điểm sử dụng, voucher, chiết khấu tổng tính vào giảm giá tổng. Phí cộng thêm là VAT hoặc phí dịch vụ tính thêm ngoài giá món, nếu giá đã gồm VAT thì để 0. Tên món viết lại tiếng Việt có dấu, ngắn gọn, bỏ mã hàng.
+TONG|<phí cộng thêm>|<giảm giá tổng>|<tổng khách thực trả>
+Quy tắc: số lượng là cột SL (ví dụ 2, hoặc 0,534 nếu cân ký). Số tiền là số nguyên VND không dấu chấm (32000).
+- Thành tiền của món là GIÁ CUỐI của món đó: số ở cột thành tiền (đã nhân số lượng, đã trừ khuyến mãi của món). Bỏ qua mọi cột hoặc dòng VAT, thuế suất, giá trước thuế của từng món, không tự cộng hay trừ thuế cho từng món.
+- Phí cộng thêm chỉ là VAT hoặc phí in riêng ở cuối hóa đơn và CỘNG THÊM vào tổng; nếu VAT đã gồm trong giá thì để 0.
+- Tổng khách thực trả là số tiền cuối cùng khách phải thanh toán (Tổng thanh toán / Khách phải trả / Cần thanh toán), KHÔNG lấy tiền khách đưa hay tiền thối lại. Đây là số quan trọng nhất, đọc thật kỹ.
+- Món giá 0 (quà tặng, phí giao hàng 0đ) thì bỏ qua. Điểm sử dụng, voucher, chiết khấu tổng tính vào giảm giá tổng.
+Phí cộng thêm là VAT hoặc phí dịch vụ tính thêm ngoài giá món, nếu giá đã gồm VAT thì để 0. Tên món viết lại tiếng Việt có dấu, ngắn gọn, bỏ mã hàng.
 Nếu ảnh không phải hóa đơn: LOI|<lý do ngắn>`;
 async function aiStream(prompt,blob,onLine){const key=aiKey();if(!key)throw{code:'nokey'};const data=await b64(blob);let last=null,saw429=null,tried=new Set();const ML=await modelList(key);
   for(const[m,extra]of ML){if(tried.has(m))continue;let r;
@@ -754,7 +759,8 @@ async function onFile(file){
     if(err&&!F.items.length)return done('Không đọc được hóa đơn: '+err+'. Thử ảnh rõ hơn hoặc nhập tay.');
     if(!F.items.length)return done('AI không tìm thấy món nào. Thử chụp rõ hơn hoặc nhập tay.');
     if(!F.src&&F.items.some(i=>detect(i.name)==='nuoc'))F.src='nuoc';
-    F.lockFee=true;F.fee=vn(tot?tot.fee:0);F.discount=vn(tot?tot.disc:0);F.aiTotal=tot?tot.total:0;
+    F.lockFee=true;F.aiTotal=tot?tot.total:0;
+    {const sum=F.items.reduce((a,i)=>a+money(i.amount),0),d=F.aiTotal>0?F.aiTotal-sum:(tot?tot.fee-tot.disc:0);F.fee=vn(d>0?d:0);F.discount=vn(d<0?-d:0)}
     done('Đã đọc '+F.items.length+' món trong '+Math.round((Date.now()-t0)/1000)+' giây, tất cả đang để Chia đôi. Bấm đổi những món riêng của từng người.')}
   catch(e){done(aiErr(e))}
 }
