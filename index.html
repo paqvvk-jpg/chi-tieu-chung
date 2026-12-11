@@ -37,7 +37,7 @@ input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:
 .ic svg{width:22px;height:22px;color:var(--ink)}
 .mnav{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 0 8px}.mnav b{min-width:7.5em;text-align:center}
 .mnav button{width:44px;padding:0;font-size:20px;background:transparent;border:0}
-#status{font-size:14px;color:var(--mute);margin:0 0 8px}
+#status{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;max-width:min(92vw,520px);margin:0;padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .card{background:var(--panel);border-radius:16px;padding:clamp(16px,3vw,22px);border:1px solid var(--line)}
 .back{position:sticky;top:10px;z-index:5;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 22px 0 16px;margin:0 0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:17px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
@@ -428,7 +428,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 23:45</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 23:55</p>
 </section>
 </div>
 
@@ -535,7 +535,7 @@ function calc(b){const sub=b.items.reduce((a,i)=>a+(+i.amount||0),0);const net=M
 let db=null,local=false;const LS='chi-tieu-chung-v1';
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');S.bills=o.bills||[];S.settle=o.settle||{};if(o.names)S.names=o.names;if(o.debt)S.debt=o.debt;if(o.pin)S.pin=o.pin;if(o.log)S.log=o.log}catch(e){}}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({bills:S.bills,settle:S.settle,names:S.names,debt:S.debt,pin:S.pin,log:S.log.slice(0,300)}))}catch(e){status('Không lưu được trên trình duyệt này.')}}
-let stT=0;function status(t){const e=$('#status');e.textContent=t||'';e.hidden=!t;clearTimeout(stT);if(t)stT=setTimeout(()=>{e.hidden=true;e.textContent=''},4000)}
+let stT=0;function status(t){const e=$('#status');if(t&&/^(Đã |AI đã |Đang )/.test(t))t='';e.textContent=t||'';e.hidden=!t;clearTimeout(stT);if(t)stT=setTimeout(()=>{e.hidden=true;e.textContent=''},4500)}
 async function log(text,ref){const e={id:newId(),at:Date.now(),who:S.who,text:String(text).slice(0,200),...(ref?{ref}:{})};
   try{if(local){S.log=[e,...S.log];lsSave();return}await db.doc('log/'+e.id).set(e)}catch(er){}}
 const ownLab=o=>o==='me'?S.names.me:o==='other'?S.names.other:'Chia đôi';
