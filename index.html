@@ -276,7 +276,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 #rep .sum table{width:100%;border-collapse:collapse}#rep .sum td{padding:4px 0}#rep .sum td+td{text-align:right;white-space:nowrap}
 #rep .sum tr.k td{font-size:20px;font-weight:700;color:#c8371e;border-top:1px solid #d4cec5;padding-top:8px}
 #rep .day{font-weight:700;font-size:16px;margin:18px 0 6px;padding-bottom:4px;border-bottom:2px solid #16130f}
-#rep .bill{margin:0 0 12px}#rep .bt{display:flex;justify-content:space-between;font-weight:600;margin:8px 0 2px}
+#rep .bill{margin:0 0 12px}#rep .bsum{white-space:nowrap;font-weight:600}#rep .bsum em{font-style:normal;margin-left:10px;padding:2px 8px;border-radius:6px;background:#c8371e;color:#fff;font-weight:700}#rep .bt{display:flex;justify-content:space-between;font-weight:600;margin:8px 0 2px}
 #rep .tg{display:inline-block;font-size:11px;color:#fff;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:2px}
 #rep table.it{width:100%;border-collapse:collapse;font-size:14px}#rep table.it td{padding:3px 0;border-top:1px solid #ebe7e1}
 #rep table.it td.p,#rep table.it td.h{text-align:right;white-space:nowrap;width:7.5em}#rep table.it td.o{width:6.5em;padding-left:12px;color:#6b655d}
@@ -369,7 +369,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 21:00</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 21:05</p>
 </section>
 </div>
 
@@ -846,10 +846,10 @@ function buildReport(){const[y,m]=S.month.split('-'),t=totals(),N=esc(S.names.ot
     days[d].forEach(b=>{const c=calc(b),src=srcOf(b),k=c.sub?c.net/c.sub:0;
       const tg=src?`<span class="tg" style="background:${COL[src]||'#857e73'}">${SRC[src]}</span>`:'';
       if(b.kind==='loan'){h+=`<div class="blk bill"><div class="bt"><span>${tg}${N} mượn · ${b.method==='cash'?'tiền mặt':'chuyển khoản'}${b.note?' · '+esc(b.note):''}</span><span>${fmt(c.net)}</span></div></div>`;return}
-      h+=`<div class="blk bill"><div class="bt"><span>${tg}${esc(b.store||'Hóa đơn')}</span><span>${fmt(c.net)}</span></div>
+      h+=`<div class="blk bill"><div class="bt"><span>${tg}${esc(b.store||'Hóa đơn')}</span><span class="bsum">Tổng ${fmt(c.net)}<em>${N} chịu ${fmt(c.owes)}</em></span></div>
        <table class="it"><tr><th>Món</th><th class="r">Giá</th><th style="padding-left:12px">Ai chịu</th><th class="r">${N} chịu</th></tr>
        ${b.items.map(i=>{const v=(+i.amount||0)*k,hv=i.owner==='other'?v:i.owner==='both'?v/2:0;return `<tr><td>${esc(i.name)}</td><td class="p">${fmt(i.amount)}</td><td class="o">${own(i.owner)}</td><td class="h">${hv?fmt(hv):'–'}</td></tr>`}).join('')}</table>
-       <div class="bf"><span>${b.fee?'Phí +'+fmt(b.fee)+' ':''}${b.discount?'Giảm −'+fmt(b.discount):''}${b.fee||b.discount?' (đã chia theo tỷ lệ)':''}</span><span>${N} chịu <b>${fmt(c.owes)}</b></span></div></div>`})});
+       ${b.fee||b.discount?`<div class="bf"><span>${b.fee?'Phí +'+fmt(b.fee)+' ':''}${b.discount?'Giảm −'+fmt(b.discount):''} (đã chia theo tỷ lệ)</span></div>`:''}</div>`})});
   if(!bs.length)h+='<p class="blk">Tháng này chưa có hóa đơn nào.</p>';
   return h+'<div class="blk foot">Xuất từ Chi tiêu chung</div>'}
 let EXP=null;
