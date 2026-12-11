@@ -50,7 +50,7 @@ label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
 </style>
 <div class="wrap">
 <header class="top">
-  <h1>Chi tiêu chung</h1>
+  <h1>Chi tiêu chung<span id="sdeco" aria-hidden="true"></span></h1>
   <div class="hic"><button class="ic" id="toNoti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Thông báo</span><b class="badge" id="badge" hidden></b></button><button class="ic" id="toLog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Lịch sử</span></button><button class="ic" id="toSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Cài đặt</span></button></div>
 </header>
 <div class="mnav" id="mnav"><button id="mPrev" aria-label="Tháng trước">‹</button><b id="mLabel" class="num">…</b><button id="mNext" aria-label="Tháng sau">›</button></div>
@@ -107,7 +107,7 @@ label.up svg{width:26px;height:26px}
 </style>
 <section id="vList">
 <div class="masc" id="mascot" hidden>
-  <button class="mbody" id="mBody" aria-label="Xem thông báo"><canvas id="m3d" width="192" height="212" hidden></canvas><svg id="m2d" viewBox="0 0 100 110" aria-hidden="true">
+  <button class="mbody" id="mBody" aria-label="Xem thông báo"><canvas id="m3d" width="208" height="280" hidden></canvas><svg id="m2d" viewBox="0 -30 100 140" aria-hidden="true">
   <defs>
     <filter id="fur" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5.5" xChannelSelector="R" yChannelSelector="G"/></filter>
     <filter id="furtex"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="8"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .35  0 0 0 .55 -.18"/><feComposite in2="SourceGraphic" operator="in"/></filter>
@@ -383,6 +383,11 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 <section id="vSet" hidden>
   <button class="back" data-back><span aria-hidden="true" style="font-size:28px;line-height:1;margin-top:-3px">‹</span> Về danh sách</button>
   <div class="card names">
+    <h3 style="margin:0 0 6px">Giao diện theo mùa</h3>
+    <p class="hint" style="font-size:14px;margin:0 0 8px">Thêm hoa lá, tuyết rơi và đồ trang trí nhẹ nhàng. Chỉ áp dụng trên máy này.</p>
+    <div class="seg" id="seasonSeg" role="group" aria-label="Giao diện theo mùa" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-season="auto">Tự động</button><button data-season="spring">Xuân</button><button data-season="summer">Hạ</button><button data-season="autumn">Thu</button><button data-season="winter">Đông · Noel</button><button data-season="off">Tắt</button></div>
+  </div>
+  <div class="card names">
     <h3 style="margin:0 0 6px">Bạn đang dùng với tư cách</h3>
     <p style="margin:0;font-size:18px;font-weight:700" id="whoNow"></p>
     <p class="hint" id="whoHint" style="font-size:14px"></p>
@@ -423,7 +428,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 23:00</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 23:20</p>
 </section>
 </div>
 
@@ -433,8 +438,8 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 .pin{font-size:30px;letter-spacing:.6em;text-align:center;padding-left:.6em;min-height:60px;margin-top:10px}
 </style>
 <style>
-.masc{display:flex;align-items:center;gap:8px;margin:14px 0 12px;min-height:106px}
-.mbody{flex:none;width:96px;height:106px;padding:0;border:0;background:none;min-height:0;animation:bob 1.5s ease-in-out infinite;transform-origin:50% 95%}
+.masc{display:flex;align-items:flex-end;gap:8px;margin:4px 0 12px;min-height:140px}.masc .bub{margin-bottom:34px}
+.mbody{flex:none;width:104px;height:140px;padding:0;border:0;background:none;min-height:0;animation:bob 1.5s ease-in-out infinite;transform-origin:50% 95%}
 .mbody svg,.mbody canvas{width:100%;height:100%;overflow:visible;display:block}.mbody canvas[hidden]{display:none}
 .mbody.is3d{animation:none!important}
 .m-eyes{animation:blink 3.2s infinite;transform-origin:50px 55px}
@@ -449,8 +454,24 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 @keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
 @keyframes wave{50%{transform:rotate(-40deg)}}
 @keyframes wavel{50%{transform:rotate(30deg)}}
-@keyframes jump{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(0) scale(1.12,.86)}50%{transform:translateY(-26px) scale(.94,1.08)}85%{transform:translateY(0) scale(1.1,.9)}}
-.masc{position:relative}.fx{position:absolute;left:40px;top:40px;pointer-events:none;font-weight:700;line-height:1;animation:fx 1.4s ease-out forwards}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(0) scale(1.12,.86)}50%{transform:translateY(-16px) scale(.94,1.08)}85%{transform:translateY(0) scale(1.1,.9)}}
+.masc{position:relative}
+#seasonFx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.wrap{position:relative;z-index:1}
+.sf{position:absolute;top:-30px;display:block;animation-name:fall,sway;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite;animation-direction:normal,alternate}
+.sf svg{width:100%;height:100%}
+@keyframes fall{to{top:105vh;transform:rotate(240deg)}}
+@keyframes rise{from{top:105vh}to{top:-30px}}
+@keyframes sway{from{margin-left:-14px}to{margin-left:14px}}
+#sdeco{display:inline-flex;gap:2px;margin-left:8px;vertical-align:middle}
+.sd{display:inline-block;width:30px;height:34px;transform-origin:50% 100%;animation:wob 2.6s ease-in-out infinite}
+.sd svg{width:100%;height:100%}
+@keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+body[data-season=winter]{--seasonTint:light-dark(#eef4fa,#151b22)}
+body[data-season=spring]{--seasonTint:light-dark(#fbf0ee,#1e1517)}
+body[data-season=summer]{--seasonTint:light-dark(#f2f5ea,#171a13)}
+body[data-season=autumn]{--seasonTint:light-dark(#f4ece2,#1c1611)}
+body[data-season]:not([data-season=""]){background:var(--seasonTint,var(--bg))}.fx{position:absolute;left:44px;top:56px;pointer-events:none;font-weight:700;line-height:1;animation:fx 1.4s ease-out forwards}
 @keyframes fx{0%{transform:translate(0,0) scale(.3);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(var(--r));opacity:0}}
 .bub{position:relative;flex:1;max-width:340px;padding:10px 30px 10px 12px;border-radius:14px 14px 14px 4px;background:var(--panel);border:2px solid var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.14);font-size:15px;line-height:1.35;cursor:pointer;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
 .bub.idle{border-color:var(--line);box-shadow:none;color:var(--mute);font-size:14px;cursor:default}
@@ -461,6 +482,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 .bub.idle .bubx{display:none}
 @keyframes pop{from{transform:scale(.6) translateX(-10px);opacity:0}}
 </style>
+<div id="seasonFx" aria-hidden="true"></div>
 <div class="dlg" id="whoDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wT"><div class="card">
   <h3 id="wT">Bạn là ai?</h3><p class="mute" style="margin:0 0 6px">Chọn một lần, máy này sẽ nhớ.</p>
   <div class="acts" style="flex-direction:column"><button class="pri" id="wMe" style="min-height:54px;font-size:17px"></button><button id="wOt" style="min-height:54px;font-size:17px"></button></div>
@@ -972,8 +994,8 @@ $('#toNoti').onclick=()=>go('noti');
 function start3D(){if(start3D.done)return;start3D.done=1;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   loadLib('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',()=>window.THREE).then(()=>{try{build3D()}catch(e){}}).catch(()=>{})}
 function build3D(){const T=window.THREE,cv=$('#m3d');const rd=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
-  rd.setPixelRatio(Math.min(2,devicePixelRatio||1));rd.setSize(96,106,false);
-  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,96/106,.1,50);cam.position.set(0,.15,6.2);cam.lookAt(0,.05,0);
+  rd.setPixelRatio(Math.min(2,devicePixelRatio||1));rd.setSize(104,140,false);
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,104/140,.1,50);cam.position.set(0,.6,7.4);cam.lookAt(0,.6,0);
   sc.add(new T.HemisphereLight(0xffffff,0xb8a58a,.75));const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(2,3,4);sc.add(dl);
   const N=128,nd=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){const v=Math.random()*255;nd[i*4]=nd[i*4+1]=nd[i*4+2]=v;nd[i*4+3]=255}
   const noise=new T.DataTexture(nd,N,N,T.RGBAFormat);noise.wrapS=noise.wrapT=T.RepeatWrapping;noise.magFilter=T.NearestFilter;noise.needsUpdate=true;
@@ -1003,17 +1025,26 @@ function build3D(){const T=window.THREE,cv=$('#m3d');const rd=new T.WebGLRendere
   const aL=arm(-.42),aR=arm(.42);
   [-.42,.42].forEach(x=>{const f=furry(sph,0xd9c6a8,0xf6ecdc,.05,8,8);f.scale.set(.3,.18,.3);f.position.set(x,-1.15,.2);root.add(f)});
   const sh=new T.Mesh(new T.CircleGeometry(.95,32),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18}));sh.rotation.x=-Math.PI/2;sh.position.y=-1.3;sh.scale.set(1,.45,1);root.add(sh);
+  const hats={};
+  {const h=new T.Group();const cone=new T.Mesh(new T.ConeGeometry(.55,.9,32),new T.MeshStandardMaterial({color:0xd62f2f,roughness:.7}));cone.position.y=.45;cone.rotation.z=-.25;h.add(cone);
+   const rim=furry(new T.TorusGeometry(.55,.13,16,40),0xf2f2f2,0xffffff,.05,6,8);rim.rotation.x=Math.PI/2;h.add(rim);
+   const pom=furry(sph,0xf2f2f2,0xffffff,.05,6,8);pom.scale.setScalar(.16);pom.position.set(.24,.88,0);h.add(pom);
+   h.position.set(.12,1.02,0);h.rotation.z=-.15;body.add(h);hats.santa=h}
+  {const h=new T.Group();const pm=new T.MeshStandardMaterial({color:0xf7a6c1,roughness:.6});for(let i=0;i<5;i++){const p=new T.Mesh(sph,pm);const a=i/5*Math.PI*2;p.scale.set(.12,.12,.05);p.position.set(Math.cos(a)*.13,Math.sin(a)*.13,0);h.add(p)}
+   const c=new T.Mesh(sph,new T.MeshStandardMaterial({color:0xf7c331}));c.scale.setScalar(.08);c.position.z=.03;h.add(c);h.position.set(.62,.98,.45);h.rotation.y=.4;body.add(h);hats.flower=h}
+  {const h=new T.Mesh(new T.SphereGeometry(1,16,8),new T.MeshStandardMaterial({color:0xe0782f,roughness:.8}));h.scale.set(.3,.07,.17);h.position.set(-.35,1.05,.4);h.rotation.set(.3,0,.6);body.add(h);hats.leaf=h}
   const allMats=[];sc.traverse(o=>{if(o.material&&o.material.uniforms)allMats.push(o.material)});
   cv.hidden=false;$('#m2d').style.display='none';$('#mBody').classList.add('is3d');
   let t0=performance.now(),jumpT=-9;const host=$('#mascot');
   new MutationObserver(()=>{if(host.classList.contains('jump'))jumpT=performance.now()/1000}).observe(host,{attributes:true,attributeFilter:['class']});
   function frame(now){requestAnimationFrame(frame);if(host.hidden||document.hidden)return;const t=(now-t0)/1000,talk=host.classList.contains('talk');
     const sp=talk?2.4:1.3,amp=talk?.32:.16;let y=Math.abs(Math.sin(t*sp*Math.PI))*amp,rz=Math.sin(t*sp*Math.PI)*(talk?.22:.1),ry=Math.sin(t*.9)*.45,rx=0;
-    const jt=now/1000-jumpT,cheer=jt>=0&&jt<1.8;if(cheer){const p=(jt%.6)/.6;y+=Math.sin(p*Math.PI)*.75;ry*=.3;rz=Math.sin(jt*14)*.08}
+    const jt=now/1000-jumpT,cheer=jt>=0&&jt<1.8;if(cheer){const p=(jt%.6)/.6;y+=Math.sin(p*Math.PI)*.5;ry*=.3;rz=Math.sin(jt*14)*.08}
     root.position.y=y-.05;root.rotation.set(rx,ry,rz);let sq=1-Math.max(0,.08-y)*1.2;if(cheer){const p=(jt%.6)/.6;sq=p<.15||p>.85?.86:1+Math.sin(p*Math.PI)*.08}body.scale.set(1/sq*.98+.02,sq,1);
     aR.rotation.z=-.4-Math.abs(Math.sin(t*(talk?9:4)))*(talk?1.5:1.1);aL.rotation.z=.3+Math.sin(t*(talk?6:2.5))*.4;if(cheer){aR.rotation.z=-2.3-Math.sin(jt*18)*.3;aL.rotation.z=2.3+Math.sin(jt*18)*.3}
     eL.rotation.z=.35+Math.sin(t*2.2)*.12;eR.rotation.z=-.35-Math.sin(t*2.2+1)*.12;if(cheer){eL.rotation.z=.6+Math.sin(jt*20)*.25;eR.rotation.z=-.6-Math.sin(jt*20)*.25}coin.rotation.z=Math.sin(t*2)*.25;
     const bl=(t%3.4)<.12;eyes.scale.y=bl?.12:1;eyes.position.y=bl?.13:0;
+    for(const k in hats)hats[k].visible=window.__hat===k;
     allMats.forEach(m=>m.uniforms.uT.value=t);rd.render(sc,cam)}
   requestAnimationFrame(frame)}
 /* ---------- mascot ---------- */
@@ -1035,6 +1066,32 @@ $('#mBody').onclick=()=>{const n=S.bills.filter(isNew).length;if(!n){cheer();ret
 $('#bub').onclick=e=>{if(e.target.id==='bubX'){mHidden=S.bills.filter(isNew).length;render();return}if(!$('#bub').classList.contains('idle'))$('#mBody').click()};
 $('#notiAll').onclick=()=>{S.bills.forEach(markSeen);render()};
 $('#notiList').addEventListener('click',e=>{const b=e.target.closest('[data-nb]');if(!b)return;const x=allBills().find(y=>y.id===b.dataset.nb);if(x){S.month=x.date.slice(0,7);go('bill',x.id)}});
+/* ---------- seasonal theme ---------- */
+const SI={
+ snow:'<svg viewBox="0 0 24 24" fill="none" stroke="#bcd7f2" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>',
+ tree:'<svg viewBox="0 0 40 48"><path d="M20 4l9 12h-5l8 11h-6l9 12H5l9-12H8l8-11h-5z" fill="#2f8a4e"/><rect x="17" y="39" width="6" height="7" rx="1" fill="#8a5a2b"/><path d="M20 0l1.6 3.4 3.7.4-2.8 2.5.8 3.7L20 8.2 16.7 10l.8-3.7-2.8-2.5 3.7-.4z" fill="#f7c948"/><circle cx="15" cy="24" r="1.8" fill="#e8467c"/><circle cx="25" cy="30" r="1.8" fill="#f7c948"/><circle cx="18" cy="35" r="1.8" fill="#4fa3e0"/></svg>',
+ gift:'<svg viewBox="0 0 40 40"><rect x="5" y="15" width="30" height="22" rx="2" fill="#d64545"/><rect x="3" y="10" width="34" height="7" rx="2" fill="#e85d5d"/><rect x="17" y="10" width="6" height="27" fill="#f7c948"/><path d="M20 10c-4-8-12-6-9-1 1.5 2 6 1 9 1zm0 0c4-8 12-6 9-1-1.5 2-6 1-9 1z" fill="#f7c948"/></svg>',
+ mai:'<svg viewBox="0 0 24 24"><g fill="#f7c331">'+[0,72,144,216,288].map(a=>`<ellipse cx="12" cy="6.5" rx="3.6" ry="5" transform="rotate(${a} 12 12)"/>`).join('')+'</g><circle cx="12" cy="12" r="2.6" fill="#e8892b"/></svg>',
+ dao:'<svg viewBox="0 0 24 24"><g fill="#f7a6c1">'+[0,72,144,216,288].map(a=>`<ellipse cx="12" cy="6.5" rx="3.6" ry="5" transform="rotate(${a} 12 12)"/>`).join('')+'</g><circle cx="12" cy="12" r="2.4" fill="#e8467c"/></svg>',
+ lixi:'<svg viewBox="0 0 32 42"><rect x="2" y="2" width="28" height="38" rx="3" fill="#d62f2f"/><path d="M2 5q14 12 28 0" fill="#b52424"/><circle cx="16" cy="22" r="6" fill="#f7c948"/><text x="16" y="25.5" text-anchor="middle" font-size="8" font-weight="800" fill="#b52424" font-family="system-ui">福</text></svg>',
+ sun:'<svg viewBox="0 0 40 40"><g stroke="#f7b733" stroke-width="3" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>`<path d="M20 3v5" transform="rotate(${a} 20 20)"/>`).join('')+'</g><circle cx="20" cy="20" r="9" fill="#ffd84a"/></svg>',
+ melon:'<svg viewBox="0 0 40 30"><path d="M3 4a17 17 0 0 0 34 0z" fill="#2f8a4e"/><path d="M6 4a14 14 0 0 0 28 0z" fill="#f3534f"/><g fill="#2a1d1d"><ellipse cx="14" cy="10" rx="1" ry="1.6"/><ellipse cx="20" cy="13" rx="1" ry="1.6"/><ellipse cx="26" cy="10" rx="1" ry="1.6"/></g></svg>',
+ drop:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#8fd3f4" stroke-width="1.6" opacity=".8"/><circle cx="9" cy="9" r="2" fill="#fff" opacity=".8"/></svg>',
+ leaf:'<svg viewBox="0 0 24 24"><path d="M12 2l2 5 4-2-1 5 5 1-4 3 2 4-5-1-1 5-2-4-2 4-1-5-5 1 2-4-4-3 5-1-1-5 4 2z" fill="#e0782f"/><path d="M12 9v13" stroke="#9a4a1a" stroke-width="1"/></svg>',
+ leaf2:'<svg viewBox="0 0 24 24"><path d="M4 20C4 9 11 4 21 3c-1 10-6 17-17 17z" fill="#d9a227"/><path d="M4 20L16 8" stroke="#8a5a0a" stroke-width="1.2"/></svg>',
+ pumpkin:'<svg viewBox="0 0 40 36"><path d="M20 8c2-5 5-6 7-5" stroke="#4a7a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="13" cy="22" rx="9" ry="12" fill="#e0782f"/><ellipse cx="27" cy="22" rx="9" ry="12" fill="#e0782f"/><ellipse cx="20" cy="22" rx="8" ry="13" fill="#f08a3c"/></svg>'};
+const SEASON={winter:{fall:['snow'],deco:['tree','gift'],hat:'santa',lab:'Đông · Giáng sinh'},spring:{fall:['mai','dao'],deco:['lixi','mai'],hat:'flower',lab:'Xuân · Tết'},summer:{fall:['drop'],deco:['sun','melon'],hat:'',lab:'Hạ'},autumn:{fall:['leaf','leaf2'],deco:['pumpkin','leaf'],hat:'leaf',lab:'Thu'}};
+const autoSeason=()=>{const m=new Date().getMonth()+1;return m>=2&&m<=4?'spring':m>=5&&m<=7?'summer':m>=8&&m<=10?'autumn':'winter'};
+let seasonPref='auto';try{seasonPref=localStorage.getItem('ctc-season')||'auto'}catch(e){}
+const curSeason=()=>seasonPref==='off'?'':seasonPref==='auto'?autoSeason():seasonPref;
+function applySeason(){const k=curSeason(),z=SEASON[k],L=$('#seasonFx'),D=$('#sdeco');L.innerHTML='';D.innerHTML='';document.body.dataset.season=k||'';window.__hat=z?z.hat:'';
+  document.querySelectorAll('#seasonSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.season===seasonPref));
+  if(!z)return;D.innerHTML=z.deco.map((n,i)=>`<span class="sd" style="animation-delay:${-i*1.3}s">${SI[n]}</span>`).join('');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cnt=k==='winter'?14:10;for(let i=0;i<cnt;i++){const e=document.createElement('span');e.className='sf';e.innerHTML=SI[z.fall[i%z.fall.length]];
+    const sz=k==='summer'?10+Math.random()*12:12+Math.random()*12;e.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${14+Math.random()*12}s,${3+Math.random()*3}s;animation-delay:${-Math.random()*20}s,${-Math.random()*3}s;opacity:${.45+Math.random()*.35}`+(k==='summer'?';animation-name:rise,sway':'');L.appendChild(e)}}
+$('#seasonSeg').addEventListener('click',e=>{const b=e.target.closest('[data-season]');if(!b)return;seasonPref=b.dataset.season;try{localStorage.setItem('ctc-season',seasonPref)}catch(er){}applySeason();status('Đã đổi giao diện: '+(SEASON[curSeason()]?SEASON[curSeason()].lab:'tắt hiệu ứng mùa')+'.')});
+applySeason();
 $('#saveNames').onclick=async()=>{const n={me:$('#nMe').value.trim()||'Tôi',other:$('#nOt').value.trim()||'Đối phương'};try{await setNames(n);S.names=n;render();status('Đã lưu tên.');log('Đổi tên thành '+n.me+' và '+n.other,{view:'set'})}catch(e){status('Không lưu được tên.')}};
 $('#namesBox').addEventListener('toggle',()=>{$('#nMe').value=S.names.me;$('#nOt').value=S.names.other});
 /* ---------- export ---------- */
