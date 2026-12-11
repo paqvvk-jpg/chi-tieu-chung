@@ -200,6 +200,7 @@ label.up svg{width:26px;height:26px}
 .it{padding:12px 0;border-bottom:1px solid var(--line)}
 .it .h{display:grid;grid-template-columns:minmax(0,1fr) 3.4em 7em 40px;gap:6px;margin-bottom:8px}
 .slin{text-align:center;padding:0 4px}
+.dwarn{margin:4px 0 0;font-size:12px;line-height:1.35;color:var(--kfm);font-weight:600}.dwarn::before{content:'⚠ '}
 .slb{font-style:normal;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}
 .slbtn{min-height:30px;padding:0 8px;background:light-dark(#fff,#2a2622);color:var(--kfm);border-color:var(--kfm);vertical-align:1px}
 .aisl{display:block;width:100%;min-height:42px;margin:6px 0 4px;font-size:14px;font-weight:600;border:1px solid var(--kfm);color:var(--kfm);background:var(--panel)}
@@ -220,7 +221,7 @@ input[readonly]{background:var(--soft);border-color:transparent}
     <div class="seg typeSeg" id="typeA" role="group" aria-label="Loại nhập liệu" style="margin-bottom:14px"><button class="khac" data-type="bill">Hóa đơn</button><button class="ck" data-type="loan">Tiền mượn</button><button class="rentb" data-type="rent">Tiền trọ</button></div>
     <h2 id="formH" style="font-size:22px;margin-bottom:12px">Hóa đơn mới</h2>
     <div class="scan" id="scan" hidden><img id="prev" alt="Ảnh hóa đơn"><p id="scanMsg"></p></div>
-    <div class="two"><div><label for="fDate">Ngày mua</label><input id="fDate" type="date"></div><div><label for="fStore">Nơi mua</label><input id="fStore" placeholder="Siêu thị, chợ…" maxlength="60"></div></div>
+    <div class="two"><div><label for="fDate">Ngày mua</label><input id="fDate" type="date"><p class="dwarn" id="fDateW" hidden></p></div><div><label for="fStore">Nơi mua</label><input id="fStore" placeholder="Siêu thị, chợ…" maxlength="60"></div></div>
     <label>Nguồn</label>
     <div class="seg" id="srcSeg" role="group" aria-label="Nguồn hóa đơn"><button class="bhx" data-src="bhx">BHX</button><button class="shopee" data-src="shopee">Shopee</button><button class="nuoc" data-src="nuoc">Nước thùng</button><button class="cgv" data-src="cgv">CGV</button><button class="kfm" data-src="kfm">Kingfood</button><button class="khac" data-src="">Mua ngoài</button></div>
     <h3 class="qh">Ai chịu chi phí cho từng món?</h3>
@@ -307,7 +308,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
       <p class="hint">Không bắt buộc. AI sẽ đọc số tiền, ngày và nội dung chuyển khoản.</p>
     </div>
     <div class="scan" id="lScan" hidden><img id="lPrev" alt="Ảnh chuyển khoản"><p id="lMsg"></p></div>
-    <div class="two"><div><label for="lDate">Ngày</label><input id="lDate" type="date"></div><div><label for="lAmt">Số tiền</label><input id="lAmt" class="amt" inputmode="decimal" placeholder="VD 2tr"><span class="lock num" id="lLock" hidden></span></div></div>
+    <div class="two"><div><label for="lDate">Ngày</label><input id="lDate" type="date"><p class="dwarn" id="lDateW" hidden></p></div><div><label for="lAmt">Số tiền</label><input id="lAmt" class="amt" inputmode="decimal" placeholder="VD 2tr"><span class="lock num" id="lLock" hidden></span></div></div>
     <label for="lNote">Ghi chú</label><input id="lNote" maxlength="80" placeholder="VD: mượn đóng tiền học">
     <p class="hint" id="lAiNote" hidden>Số tiền do AI đọc từ ảnh nên không sửa được.</p>
     <div class="acts"><button class="pri" id="lSave">Lưu khoản cho mượn</button></div>
@@ -435,7 +436,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 01:00</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 01:10</p>
 </section>
 </div>
 
@@ -608,7 +609,7 @@ async function aiJson(prompt,blob){const key=aiKey();if(!key)throw{code:'nokey'}
     catch(e){last={code:'parse',message:m+' trả về dữ liệu không đọc được'};continue}}
   throw last||{code:'model'}}
 const LINE_PROMPT=`Đọc ảnh hóa đơn mua hàng ở Việt Nam. Trả lời CHỈ bằng các dòng chữ thuần, không markdown, không giải thích, theo đúng thứ tự:
-CUAHANG|<tên cửa hàng>|<ngày mua dạng YYYY-MM-DD, để trống nếu không thấy>
+CUAHANG|<tên cửa hàng>|<ngày in trên hóa đơn, chép đúng như in: DD/MM/YYYY; nếu hóa đơn không in năm thì chỉ DD/MM; không thấy ngày thì để trống. KHÔNG tự đoán>
 MON|<tên món>|<số lượng>|<thành tiền>
 MON|<tên món>|<số lượng>|<thành tiền>
 (mỗi món một dòng, không bỏ sót món nào)
@@ -652,7 +653,7 @@ function ledger(){const cur=today().slice(0,7),man=S.debt.manual||{},ms=new Set(
 
 /* ---------- AI receipt reading ---------- */
 const PROMPT=`Bạn đọc ảnh hóa đơn mua hàng ở Việt Nam. Chỉ trả về một JSON đúng dạng:
-{"store":"tên cửa hàng hoặc rỗng","date":"YYYY-MM-DD hoặc rỗng","items":[{"name":"tên món","amount":0}],"fee":0,"discount":0,"total":0}
+{"store":"tên cửa hàng hoặc rỗng","date":"ngày in trên ảnh dạng DD/MM/YYYY, hoặc DD/MM nếu không có năm, hoặc rỗng; không tự đoán","items":[{"name":"tên món","amount":0}],"fee":0,"discount":0,"total":0}
 Quy tắc:
 - amount là THÀNH TIỀN của dòng đó (đã nhân số lượng), đơn vị VND, số nguyên (ví dụ 32000, không có dấu chấm).
 - Nếu ngay dưới một món có dòng giảm giá/khuyến mãi riêng cho món đó, trừ luôn vào amount của món đó.
@@ -670,7 +671,7 @@ async function onFile(file){
   const done=msg=>{if(!F)return;F.scanning=false;F.scanMsg=msg;if(!F.items.length)F.items=[{name:'',amount:'',owner:''}];renderForm()};
   let err='',tot=null;
   try{const res=await aiStream(LINE_PROMPT,F.blob,ln=>{if(!F)return;const p=ln.replace(/^[-*\s`]+/,'').split('|').map(x=>x.trim()),t=(p[0]||'').toUpperCase(),num=x=>Math.round(+String(x||'').replace(/[^\d.-]/g,'').replace(/\.(?=\d{3}\b)/g,'')||0);
-      if(t==='CUAHANG'){F.store=(p[1]||'').slice(0,60);F.src=detect(F.store);if(/^\d{4}-\d{2}-\d{2}$/.test(p[2]||'')&&p[2]<=today())F.date=p[2];$('#fStore').value=F.store;$('#fDate').value=F.date;renderSrc()}
+      if(t==='CUAHANG'){F.store=(p[1]||'').slice(0,60);F.src=detect(F.store);const rd=readDate(p[2]);F.date=rd.date;F.dateWarn=rd.warn;$('#fStore').value=F.store;$('#fDate').value=F.date;$('#fDateW').textContent=dateWarnTxt(F.dateWarn,F.date);$('#fDateW').hidden=!F.dateWarn;renderSrc()}
       else if(t==='MON'&&p[1]){const four=p.length>=4,a=num(four?p[3]:p[2]),q=four?parseFloat(String(p[2]).replace(',','.')):1;if(a>0){F.items.push({name:p[1].slice(0,80),amount:vn(a),owner:'both',ai:true,...(four&&q>0?{sl:slTxt(q)}:{}),...(Number.isInteger(q)&&q>1&&q<=50?{qty:q}:{})});renderForm()}}
       else if(t==='TONG'){tot={fee:num(p[1]),disc:num(p[2]),total:num(p[3])}}
       else if(t==='LOI')err=p.slice(1).join(' ')});
@@ -778,7 +779,7 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
     $('#sumRows').innerHTML=`<tr><td>${M} chịu (riêng + ½ chia đôi)</td><td class="num">${fmt(t.me+t.sh/2)}</td></tr><tr><td>${N} chịu (riêng + ½ chia đôi)</td><td class="num">${fmt(t.ot-t.loan+t.sh/2)}</td></tr>${t.loan?`<tr><td>Tiền ${N} mượn</td><td class="num">${fmt(t.loan)}</td></tr>`:''}<tr><td><b>Làm tròn, ${N} trả ${S.who==='other'?M:'bạn'}</b></td><td class="num"><b>${fmt(t.owes)}</b></td></tr>`;
   }
 }
-function renderForm(){if(!F)return;$('#feeRow').hidden=!(F.preview||F.img||F.lockFee||money(F.fee)||money(F.discount));$('#typeA').hidden=!!(F.id||F.preview);$('#typeA').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type==='bill'));renderSrc();
+function renderForm(){if(!F)return;$('#fDateW').textContent=dateWarnTxt(F.dateWarn,F.date||'');$('#fDateW').hidden=!F.dateWarn;$('#feeRow').hidden=!(F.preview||F.img||F.lockFee||money(F.fee)||money(F.discount));$('#typeA').hidden=!!(F.id||F.preview);$('#typeA').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type==='bill'));renderSrc();
   $('#fDate').value=F.date;$('#fStore').value=F.store;$('#fFee').value=F.fee;$('#fDisc').value=F.discount;$('#fFee').readOnly=$('#fDisc').readOnly=!!F.lockFee;$('#aiNote').hidden=!F.items.some(i=>i.ai);
   const sc=$('#scan');sc.hidden=!(F.preview||F.img);if(!sc.hidden){$('#prev').src=F.preview||'';if(!F.preview)loadImg(F.img).then(u=>{if(u)$('#prev').src=u});$('#scanMsg').textContent=F.scanMsg||'';$('#scanMsg').className=F.scanning?'pulse':''}
   $('#items').innerHTML=F.items.map((i,k)=>`<div class="it${i.owner?'':' un'}" data-i="${k}"><div class="h"><input data-f="name" placeholder="Món ${k+1}" value="${esc(i.name)}" aria-label="Tên món ${k+1}"><input data-f="sl" class="slin" inputmode="decimal" placeholder="SL" value="${esc(i.sl||'')}" aria-label="Số lượng món ${k+1}">${i.ai?`<span class="lock num" title="Giá đọc từ hóa đơn">${esc(i.amount)} đ</span><button class="x sp" data-split="${k}" aria-label="Tách món ${k+1}">✂</button>`:`<input data-f="amount" class="amt" inputmode="decimal" placeholder="Giá" value="${esc(i.amount)}" aria-label="Giá món ${k+1}"><button class="x" data-rm="${k}" aria-label="Bỏ món ${k+1}"${F.items.length<2?' disabled':''}>×</button>`}</div>${i.qty?`<button class="splitq" data-split="${k}">✂ SL ${i.qty} · tách số lượng cho từng người</button>`:''}${segHtml(i.owner,'data-own')}</div>`).join('');
@@ -802,7 +803,7 @@ $('#file').addEventListener('change',e=>{onFile(e.target.files[0]);e.target.valu
 /* ---------- loans ---------- */
 let LN=null;
 function openLoan(x){LN=x?{by:x.by||'me',id:x.id,method:x.method||'ck',date:x.date,amount:vn(x.items[0]&&x.items[0].amount),note:x.note||'',img:x.img||null,ai:!!(x.items[0]&&x.items[0].ai)}:{id:null,method:'ck',date:today(),amount:'',note:'',img:null,ai:false};go('loan');renderLoan()}
-function renderLoan(){if(!LN)return;$('#typeB').hidden=!!LN.id;$('#typeB').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type==='loan'));document.querySelectorAll('#lmSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lm===LN.method));
+function renderLoan(){if(!LN)return;$('#lDateW').textContent=dateWarnTxt(LN.dateWarn,LN.date||'');$('#lDateW').hidden=!LN.dateWarn;$('#typeB').hidden=!!LN.id;$('#typeB').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type==='loan'));document.querySelectorAll('#lmSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lm===LN.method));
   $('#ckBox').hidden=LN.method!=='ck'||LN.ai;$('#lDate').value=LN.date;$('#lNote').value=LN.note;
   $('#lAmt').hidden=LN.ai;$('#lLock').hidden=!LN.ai;$('#lLock').textContent=LN.amount+' đ';$('#lAmt').value=LN.amount;$('#lAiNote').hidden=!LN.ai;
   const sc=$('#lScan');sc.hidden=!(LN.preview||LN.img);if(!sc.hidden){$('#lPrev').src=LN.preview||'';if(!LN.preview)loadImg(LN.img).then(u=>{if(u)$('#lPrev').src=u});$('#lMsg').textContent=LN.msg||'';$('#lMsg').className=LN.scanning?'pulse':''}
@@ -839,13 +840,13 @@ $('#lmSeg').addEventListener('click',e=>{const b=e.target.closest('[data-lm]');i
 $('#lDate').addEventListener('input',e=>{if(LN)LN.date=e.target.value});$('#lNote').addEventListener('input',e=>{if(LN)LN.note=e.target.value});
 $('#lAmt').addEventListener('input',e=>{if(LN)LN.amount=e.target.value});
 $('#lAmt').addEventListener('change',e=>{const v=money(e.target.value);if(v&&LN){LN.amount=vn(v);e.target.value=LN.amount}});
-const LPROMPT=`Đây là ảnh chụp màn hình giao dịch chuyển khoản ngân hàng hoặc ví điện tử ở Việt Nam. Chỉ trả về JSON: {"amount":0,"date":"YYYY-MM-DD hoặc rỗng","note":"nội dung chuyển khoản hoặc rỗng"}. amount là số tiền chuyển, đơn vị VND, số nguyên không dấu chấm. Nếu không phải ảnh chuyển khoản, trả {"error":"lý do ngắn"}.`;
+const LPROMPT=`Đây là ảnh chụp màn hình giao dịch chuyển khoản ngân hàng hoặc ví điện tử ở Việt Nam. Chỉ trả về JSON: {"amount":0,"date":"ngày in trên ảnh dạng DD/MM/YYYY, hoặc DD/MM nếu không có năm, hoặc rỗng; không tự đoán","note":"nội dung chuyển khoản hoặc rỗng"}. amount là số tiền chuyển, đơn vị VND, số nguyên không dấu chấm. Nếu không phải ảnh chuyển khoản, trả {"error":"lý do ngắn"}.`;
 $('#lFile').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file||!LN)return;
   LN.preview=URL.createObjectURL(file);LN.scanning=true;LN.msg='AI đang đọc ảnh chuyển khoản…';renderLoan();LN.blob=await shrink(file);
   const done=m=>{if(!LN)return;LN.scanning=false;LN.msg=m;renderLoan()};
   try{const r=await aiJson(LPROMPT,LN.blob);if(!LN)return;
     if(!r||r.error||!(+r.amount>0))return done('Không đọc được số tiền'+(r&&r.error?': '+String(r.error):'')+'. Bạn nhập tay nhé.');
-    LN.amount=vn(Math.round(+r.amount));LN.ai=true;if(/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')&&r.date<=today())LN.date=r.date;if(r.note&&!LN.note)LN.note=String(r.note).slice(0,80);
+    LN.amount=vn(Math.round(+r.amount));LN.ai=true;{const rd=readDate(r.date);LN.date=rd.date;LN.dateWarn=rd.warn}if(r.note&&!LN.note)LN.note=String(r.note).slice(0,80);
     done('Đã đọc số tiền '+LN.amount+' đ.')}
   catch(er){done(aiErr(er))}});
 $('#lSave').onclick=async()=>{if(!LN)return;const a=money(LN.amount);if(!a){status('Nhập số tiền cho mượn.');return}if(!LN.date){status('Chọn ngày.');return}
@@ -865,6 +866,8 @@ $('#items').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.own){F.items[k].owner=b.dataset.own;renderForm()}else if(b.dataset.rm!=null){F.items.splice(k,1);renderForm()}});
 $('#addIt').onclick=()=>{F.items.push({name:'',amount:'',owner:''});renderForm();document.querySelector('.it:last-child input').focus()};
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{F.items.forEach(i=>i.owner=b.dataset.mode);renderForm()});
+$('#fDate').addEventListener('input',()=>{if(F){F.dateWarn='';$('#fDateW').hidden=true}});
+$('#lDate').addEventListener('input',()=>{if(LN){LN.dateWarn='';$('#lDateW').hidden=true}});
 [['#fDate','date'],['#fStore','store'],['#fFee','fee'],['#fDisc','discount']].forEach(([s,k])=>$(s).addEventListener('input',e=>{F[k]=e.target.value;fTot()}));
 ['#fFee','#fDisc'].forEach(s=>$(s).addEventListener('change',e=>{const v=money(e.target.value);if(v)e.target.value=vn(v);F[s==='#fFee'?'fee':'discount']=e.target.value}));
 $('#save').onclick=async()=>{
@@ -970,6 +973,16 @@ function askNum(title,msg,def,min=2,max=20,okLab='Tách'){return new Promise(res
   const end=v=>{d.hidden=true;$('#nOk').onclick=$('#nNo').onclick=i.onkeydown=null;res(v)};
   const ok=()=>{const v=parseInt(i.value,10);if(!(v>=min&&v<=max)){$('#nErr').textContent='Nhập số từ '+min+' đến '+max+'.';return}end(v)};
   $('#nOk').onclick=ok;$('#nNo').onclick=()=>end(null);i.onkeydown=e=>{if(e.key==='Enter')ok();if(e.key==='Escape')end(null)}})}
+/* ---------- date from receipt: fill missing year, flag uncertainty ---------- */
+function readDate(raw){const r=String(raw||'').trim(),td=today(),Y=+td.slice(0,4),ok=(y,m,d)=>{const x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d};
+  const iso=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);let m;
+  if(m=r.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)){const[y,mo,d]=[+m[1],+m[2],+m[3]];if(ok(y,mo,d))return chk(iso(y,mo,d),'')}
+  if(m=r.match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?/)){const d=+m[1],mo=+m[2];let y=m[3]?+m[3]:0;if(y&&y<100)y+=2000;
+    if(y&&ok(y,mo,d))return chk(iso(y,mo,d),'');
+    if(!y&&ok(Y,mo,d)){let s=iso(Y,mo,d),w='year';if(s>td&&ok(Y-1,mo,d))s=iso(Y-1,mo,d);return{date:s,warn:w}}}
+  return{date:td,warn:'none'};
+  function chk(s,w){if(s>td)return{date:s,warn:'future'};const days=(new Date(td)-new Date(s))/864e5;return{date:s,warn:days>62?'old':w}}}
+const dateWarnTxt=(w,d)=>w==='year'?'Hóa đơn không in năm, app tự hiểu là năm '+d.slice(0,4)+'. Kiểm tra lại ngày nhé.':w==='none'?'Không đọc được ngày trên hóa đơn, đang để ngày hôm nay. Sửa lại nếu cần.':w==='future'?'Ngày đọc được nằm ở tương lai, có thể AI đọc sai. Kiểm tra lại nhé.':w==='old'?'Ngày này đã hơn 2 tháng trước, kiểm tra lại cho chắc.':'';
 const slTxt=q=>(Math.round(q*1000)/1000).toLocaleString('vi-VN');
 function splitQty(items,k,m,asText){const it=items[k],Q=it.qty,tot=money(it.amount),a1=Math.round(tot*m/Q),base=it.name.replace(/\s*\(\d+\/\d+\)$/,'');
   const mk=(q,a)=>{const x={...it,name:base,amount:asText?vn(a):a,sl:slTxt(q)};delete x.qty;if(q>1)x.qty=q;return x};
