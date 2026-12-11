@@ -165,7 +165,7 @@ label.up svg{width:26px;height:26px}
 .split b{display:block;font-size:clamp(22px,6vw,30px);line-height:1.1;margin-top:2px}
 .split .ot{background:var(--brick);color:#fff}.split .ot span{opacity:.85}
 .bd{width:100%;border-collapse:collapse;font-size:15px}
-.bd td{padding:7px 0;border-top:1px solid var(--line)}.bd td:last-child{text-align:right}
+.bd td{padding:7px 0;border-top:1px solid var(--line)}.bd td:last-child{text-align:right;padding-left:12px}.bdn{display:block;font-size:13px;color:var(--mute)}
 .qh{font-size:18px;margin:20px 0 4px}
 .qrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.qrow button{flex:none;min-height:40px;margin-top:12px}
 .bit.locked .seg{pointer-events:none}
@@ -482,7 +482,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     </div>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll" disabled>Xoá mục đã chọn</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:45</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:50</p>
 </section>
 </div>
 
@@ -857,8 +857,8 @@ function render(){setTimeout(hydrate,0);queueMicrotask(lockUI);{const n=S.bills.
         <tr><td>Tổng hóa đơn (${S.who==='other'?M:'bạn'} đã trả)</td><td class="num"><b>${fmt(c.net)}</b></td></tr>
         <tr><td>Món riêng của ${M}</td><td class="num">${fmt(c.me)}</td></tr>
         <tr><td>Món riêng của ${N}</td><td class="num">${fmt(c.ot)}</td></tr>
-        <tr><td>Món chia đôi (mỗi người ${fmt(c.sh/2)})</td><td class="num">${fmt(c.sh)}</td></tr>
-        ${b.fee||b.discount?`<tr><td class="mute">${b.fee?'Phí +'+fmt(b.fee):''}${b.fee&&b.discount?' · ':''}${b.discount?'Giảm −'+fmt(b.discount):''}</td><td class="num mute">chia đôi: ${M} ${c.aM>0?'+':'−'}${fmt(Math.abs(c.aM))} · ${N} ${c.aO>0?'+':'−'}${fmt(Math.abs(c.aO))}</td></tr>`:''}
+        <tr><td>Món chia đôi <span class="num">(mỗi người ${fmt(c.sh/2)})</span></td><td class="num">${fmt(c.sh)}</td></tr>
+        ${b.fee||b.discount?`<tr><td>${c.net-c.sub>=0?'Phí cộng thêm':'Giảm giá'}<small class="bdn">chia đôi: ${M} ${c.aM>0?'+':'−'}${fmt(Math.abs(c.aM))} · ${N} ${c.aO>0?'+':'−'}${fmt(Math.abs(c.aO))}</small></td><td class="num">${c.net-c.sub>=0?'+':'−'}${fmt(Math.abs(c.net-c.sub))}</td></tr>`:''}
       </tbody></table>
       <div class="qrow"><h3 class="qh">Ai chịu chi phí cho từng món?</h3>${S.editItems?'<button class="edbtn" data-lock>✓ Xong</button>':'<button data-unlock>✎ Chỉnh</button>'}</div>
       <div class="${S.editItems?'edzone':''}">${S.editItems?'<p class="edtag">✎ ĐANG CHỈNH · chạm để đổi người chịu</p><button class="aisl" data-aisl>🤖 AI đọc lại số lượng từ ảnh hóa đơn</button>':''}
