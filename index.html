@@ -122,7 +122,8 @@ label.up svg{width:26px;height:26px}
 .bd td{padding:7px 0;border-top:1px solid var(--line)}.bd td:last-child{text-align:right}
 .qh{font-size:18px;margin:20px 0 4px}
 .qrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.qrow button{flex:none;min-height:40px;margin-top:12px}
-.bit.locked{display:flex;align-items:center;justify-content:space-between;gap:10px}.bit.locked .h{flex:1;margin:0;flex-wrap:wrap}
+.bit.locked .seg{opacity:.45;filter:saturate(.4);pointer-events:none}.bit.locked .seg button{cursor:default}
+.bit.editing .seg{outline:2px solid var(--line);outline-offset:3px;border-radius:999px}
 .chip{flex:none;font-size:13px;font-weight:500;border-radius:999px;padding:3px 10px;background:var(--sh);color:#fff}.chip.me{background:var(--ink);color:var(--bg)}.chip.other{background:var(--brick)}
 .bit{padding:12px 0;border-top:1px solid var(--line)}
 .bit .h{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
@@ -360,7 +361,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 20:25</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 20:30</p>
 </section>
 </div>
 
@@ -613,7 +614,7 @@ function render(){setTimeout(hydrate,0);
       </tbody></table>
       <div class="qrow"><h3 class="qh">Ai chịu chi phí cho từng món?</h3>${S.editItems?'<button class="pri" data-lock>✓ Xong</button>':'<button data-unlock>✎ Chỉnh</button>'}</div>
       ${S.editItems?'<p class="note" style="margin:0 0 4px">Đang chỉnh: chạm để đổi người chịu, xong bấm ✓ Xong để khóa lại.</p>':''}
-      ${b.items.map((i,k)=>`<div class="bit${S.editItems?'':' locked'}"><div class="h"><span>${esc(i.name)}</span><span class="num">${fmt(i.amount)}</span></div>${S.editItems?segHtml(i.owner,'data-k="'+k+'" data-o'):`<span class="chip ${i.owner}">${i.owner==='me'?M:i.owner==='other'?N:'Chia đôi'}</span>`}</div>`).join('')}
+      ${b.items.map((i,k)=>`<div class="bit${S.editItems?' editing':' locked'}"><div class="h"><span>${esc(i.name)}</span><span class="num">${fmt(i.amount)}</span></div>${segHtml(i.owner,'data-k="'+k+'" data-o')}</div>`).join('')}
       <p class="hint">Nhập bởi ${b.by==='other'?N:M}</p><div class="acts">${S.who!=='other'||b.by==='other'?'<button data-edit>Sửa</button>':''}<button class="danger own" data-del>Xoá</button></div>`}
   if(S.view==='month'){
     $('#mName').textContent='tháng '+(+m)+'/'+y;$('#owes').textContent=fmt(t.owes);
