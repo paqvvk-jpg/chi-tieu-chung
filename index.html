@@ -159,6 +159,7 @@ label.up svg{width:26px;height:26px}
 .slin{text-align:center;padding:0 4px}
 .slb{font-style:normal;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}
 .slbtn{min-height:30px;padding:0 8px;background:light-dark(#fff,#2a2622);color:var(--kfm);border-color:var(--kfm);vertical-align:1px}
+.aisl{display:block;width:100%;min-height:42px;margin:6px 0 4px;font-size:14px;font-weight:600;border:1px solid var(--kfm);color:var(--kfm);background:var(--panel)}
 .sp{font-size:17px;color:var(--kfm)}.bit .sp{min-height:34px;width:38px;margin-left:4px;vertical-align:middle;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .splitq{display:block;width:100%;min-height:36px;margin:0 0 8px;font-size:13px;border:1px dashed var(--kfm);color:var(--kfm);background:none}
 .it.un .seg{outline:1px dashed var(--brick);outline-offset:3px;border-radius:999px}
@@ -374,7 +375,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 21:30</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 21:40</p>
 </section>
 </div>
 
@@ -387,6 +388,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
   <h3 id="wT">Bạn là ai?</h3><p class="mute" style="margin:0 0 6px">Chọn một lần, máy này sẽ nhớ.</p>
   <div class="acts" style="flex-direction:column"><button class="pri" id="wMe" style="min-height:54px;font-size:17px"></button><button id="wOt" style="min-height:54px;font-size:17px"></button></div>
 </div></div>
+<input type="file" id="slFile" accept="image/*" hidden>
 <div class="dlg" id="numDlg" hidden role="dialog" aria-modal="true" aria-labelledby="nT"><div class="card">
   <h3 id="nT"></h3><p id="nMsg" class="mute" style="margin:0"></p>
   <input id="nIn" class="pin" type="number" inputmode="numeric" min="2" max="20" aria-label="Số phần">
@@ -640,7 +642,7 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
         ${b.fee||b.discount?`<tr><td class="mute">${b.fee?'Phí +'+fmt(b.fee):''}${b.fee&&b.discount?' · ':''}${b.discount?'Giảm −'+fmt(b.discount):''}</td><td class="num mute">đã chia theo tỷ lệ</td></tr>`:''}
       </tbody></table>
       <div class="qrow"><h3 class="qh">Ai chịu chi phí cho từng món?</h3>${S.editItems?'<button class="edbtn" data-lock>✓ Xong</button>':'<button data-unlock>✎ Chỉnh</button>'}</div>
-      <div class="${S.editItems?'edzone':''}">${S.editItems?'<p class="edtag">✎ ĐANG CHỈNH · chạm để đổi người chịu</p>':''}
+      <div class="${S.editItems?'edzone':''}">${S.editItems?'<p class="edtag">✎ ĐANG CHỈNH · chạm để đổi người chịu</p><button class="aisl" data-aisl>🤖 AI đọc lại số lượng từ ảnh hóa đơn</button>':''}
       ${b.items.map((i,k)=>`<div class="bit${S.editItems?' editing':' locked'}"><div class="h"><span>${esc(i.name)}${S.editItems?` <button class="slb slbtn" data-slk="${k}">SL ${esc(i.sl||i.qty||'?')} ✎</button>`:i.sl||i.qty?` <i class="slb">SL ${esc(i.sl||i.qty)}</i>`:''}</span><span class="num">${fmt(i.amount)}${S.editItems?`<button class="x sp" data-splitk="${k}" aria-label="Tách món">✂</button>`:''}</span></div>${segHtml(i.owner,'data-k="'+k+'" data-o')}</div>`).join('')}</div>
       <p class="hint">Nhập bởi ${b.by==='other'?N:M}</p><div class="acts">${S.who!=='other'||b.by==='other'?'<button data-edit>Sửa</button>':''}<button data-share>📣 Báo cho ${S.who==='other'?M:N}</button><button class="danger own" data-del>Xoá</button></div>`}
   if(S.view==='month'){
@@ -755,6 +757,7 @@ $('#billBox').addEventListener('click',async e=>{
   const btn=e.target.closest('button'),x=S.bills.find(y=>y.id===S.cur);if(!btn||!x)return;
   try{
   if(btn.hasAttribute('data-share')){shareBill(x);return}
+  if(btn.hasAttribute('data-aisl')){aiQty(x);return}
   if(btn.dataset.slk!=null){const k=+btn.dataset.slk,it=x.items[k];const q=await askNum('Số lượng "'+it.name+'"','Nhập số lượng của món này (dùng để tách theo số lượng).',it.qty||parseInt(it.sl)||1,1,99,'Lưu');
     if(q){const items=x.items.map((y,j)=>{if(j!==k)return y;const z={...y,sl:String(q)};delete z.qty;if(q>1)z.qty=q;return z});await saveBill({...x,items,updatedAt:Date.now()});log('Đặt SL "'+it.name+'" = '+q+' ('+billLab(x)+')',{bill:x.id})}return}
   if(btn.dataset.splitk!=null){const k=+btn.dataset.splitk,it=x.items[k],r=await askSplit(x.items,k,false);
@@ -852,6 +855,24 @@ async function askSplit(items,k,asText){const it=items[k];
 function splitAt(items,k,n,asText){const it=items[k],tot=money(it.amount),base=Math.floor(tot/n/100)*100,parts=[];
   for(let j=0;j<n;j++){const a=j===n-1?tot-base*(n-1):base;const x={...it,name:it.name.replace(/\s*\(\d+\/\d+\)$/,'')+' ('+(j+1)+'/'+n+')',amount:asText?vn(a):a};delete x.qty;delete x.sl;const per=it.qty?it.qty/n:null;if(per){x.sl=slTxt(per);if(Number.isInteger(per)&&per>1)x.qty=per}parts.push(x)}
   return[...items.slice(0,k),...parts,...items.slice(k+1)]}
+/* ---------- AI re-read quantities for a saved bill ---------- */
+let SLB=null;
+async function aiQty(x){let blob=null;if(x.img){const u=await loadImg(x.img);if(u){try{blob=await (await fetch(u)).blob()}catch(e){}}}
+  if(!blob){SLB=x.id;status('Hóa đơn này chưa có ảnh. Chọn ảnh hóa đơn để AI đọc số lượng.');$('#slFile').click();return}
+  runQty(x,blob)}
+$('#slFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';const x=S.bills.find(b=>b.id===SLB);SLB=null;if(!f||!x)return;
+  const blob=await shrink(f);runQty(x,blob,true)});
+async function runQty(x,blob,saveImgToo){status('AI đang đọc số lượng…');
+  const list=x.items.map((i,k)=>(k+1)+'|'+i.name+'|'+i.amount).join('\n');
+  const prompt=`Đây là ảnh hóa đơn mua hàng. Dưới đây là danh sách món đã ghi (số thứ tự|tên|thành tiền):\n${list}\nVới từng món, tìm dòng tương ứng trên hóa đơn và đọc cột SL (số lượng). Trả lời CHỈ bằng các dòng "số thứ tự|SL", mỗi món một dòng, ví dụ "3|2" hoặc "5|0,534". Món tách ra (tên có dạng (1/3)) hoặc không tìm thấy thì bỏ qua.`;
+  const got={};
+  try{await aiStream(prompt,blob,ln=>{const p=ln.split('|').map(t=>t.trim());const k=parseInt(p[0],10)-1,q=parseFloat(String(p[1]||'').replace(',','.'));if(k>=0&&k<x.items.length&&q>0)got[k]=q});
+    const cur=S.bills.find(b=>b.id===x.id)||x;let n=0;
+    const items=cur.items.map((it,k)=>{if(!(k in got)||/\(\d+\/\d+\)$/.test(it.name))return it;n++;const q=got[k],z={...it,sl:slTxt(q)};delete z.qty;if(Number.isInteger(q)&&q>1&&q<=50)z.qty=q;return z});
+    if(!n){status('AI không đọc được số lượng nào. Bạn nhập tay bằng nút SL ✎ nhé.');return}
+    let img=cur.img;if(saveImgToo&&!img)img=await saveImg(blob);
+    await saveBill({...cur,items,img:img||cur.img||null,updatedAt:Date.now()});status('AI đã cập nhật số lượng cho '+n+' món.');log('AI cập nhật số lượng cho '+n+' món ('+billLab(cur)+')',{bill:cur.id})}
+  catch(e){status(aiErr(e))}}
 $('#saveNames').onclick=async()=>{const n={me:$('#nMe').value.trim()||'Tôi',other:$('#nOt').value.trim()||'Đối phương'};try{await setNames(n);S.names=n;render();status('Đã lưu tên.');log('Đổi tên thành '+n.me+' và '+n.other,{view:'set'})}catch(e){status('Không lưu được tên.')}};
 $('#namesBox').addEventListener('toggle',()=>{$('#nMe').value=S.names.me;$('#nOt').value=S.names.other});
 /* ---------- export ---------- */
