@@ -481,7 +481,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     </div>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll" disabled>Xoá mục đã chọn</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 03:30</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:20</p>
 </section>
 </div>
 
@@ -596,7 +596,7 @@ const ownLab=o=>o==='me'?S.names.me:o==='other'?S.names.other:'Chia đôi';
 const billLab=b=>(b.store||'Hóa đơn')+' '+b.date.split('-').reverse().slice(0,2).join('/');
 /* ---------- "new" markers ---------- */
 let SEEN={};try{SEEN=JSON.parse(localStorage.getItem('ctc-seen')||'null')||{}}catch(e){}
-if(!SEEN._base){SEEN._base=Date.now();try{localStorage.setItem('ctc-seen',JSON.stringify(SEEN))}catch(e){}}
+if(!SEEN._base){SEEN._base=Date.now()-3*864e5;try{localStorage.setItem('ctc-seen',JSON.stringify(SEEN))}catch(e){}}
 const saveSeen=()=>{try{localStorage.setItem('ctc-seen',JSON.stringify(SEEN))}catch(e){}};
 const isNew=b=>{const who=b.updBy||b.by||'me',t=b.updatedAt||0;return S.who&&who!==S.who&&t>Math.max(SEEN._base||0,SEEN[b.id]||0,S.notiClear||0)};
 function markSeen(b){if(b&&isNew(b)){SEEN[b.id]=b.updatedAt||Date.now();saveSeen()}}
