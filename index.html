@@ -428,7 +428,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 23:20</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 23:35</p>
 </section>
 </div>
 
@@ -1021,8 +1021,8 @@ function build3D(){const T=window.THREE,cv=$('#m3d');const rd=new T.WebGLRendere
   const cc=document.createElement('canvas');cc.width=cc.height=128;const g2=cc.getContext('2d');const gr=g2.createRadialGradient(48,40,8,64,64,64);gr.addColorStop(0,'#fff2a8');gr.addColorStop(.6,'#f0b72e');gr.addColorStop(1,'#b9801a');g2.fillStyle=gr;g2.fillRect(0,0,128,128);g2.fillStyle='#8a5a0a';g2.font='800 70px system-ui';g2.textAlign='center';g2.textBaseline='middle';g2.translate(64,64);g2.rotate(-Math.PI/2);g2.fillText('₫',0,6);
   const coinT=new T.CanvasTexture(cc);const coin=new T.Mesh(new T.CylinderGeometry(.34,.34,.08,40),[new T.MeshStandardMaterial({color:0xd99a20,metalness:.6,roughness:.3}),new T.MeshStandardMaterial({map:coinT,metalness:.2,roughness:.35,emissive:0x3a2600}),new T.MeshStandardMaterial({map:coinT})]);
   coin.rotation.x=Math.PI/2;coin.position.set(0,-.62,1.05);body.add(coin);
-  const arm=x=>{const a=new T.Group();const f=furry(sph,0xe2d2b8,0xfffbf3,.07,10,10);f.scale.set(.26,.32,.24);f.position.y=-.18;a.add(f);a.position.set(x,-.38,.75);body.add(a);return a};
-  const aL=arm(-.42),aR=arm(.42);
+  const arm=x=>{const a=new T.Group();const f=furry(sph,0xe2d2b8,0xfffbf3,.07,10,10);f.scale.set(.2,.36,.2);f.position.y=-.3;a.add(f);a.position.set(x,-.08,.55);body.add(a);return a};
+  const aL=arm(-.88),aR=arm(.88);
   [-.42,.42].forEach(x=>{const f=furry(sph,0xd9c6a8,0xf6ecdc,.05,8,8);f.scale.set(.3,.18,.3);f.position.set(x,-1.15,.2);root.add(f)});
   const sh=new T.Mesh(new T.CircleGeometry(.95,32),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18}));sh.rotation.x=-Math.PI/2;sh.position.y=-1.3;sh.scale.set(1,.45,1);root.add(sh);
   const hats={};
@@ -1037,13 +1037,32 @@ function build3D(){const T=window.THREE,cv=$('#m3d');const rd=new T.WebGLRendere
   cv.hidden=false;$('#m2d').style.display='none';$('#mBody').classList.add('is3d');
   let t0=performance.now(),jumpT=-9;const host=$('#mascot');
   new MutationObserver(()=>{if(host.classList.contains('jump'))jumpT=performance.now()/1000}).observe(host,{attributes:true,attributeFilter:['class']});
+  const COIN0={y:-.62,z:1.05};const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);const bell=(t,d)=>Math.sin(Math.PI*Math.min(1,Math.max(0,t/d)));
+  const ACTS={wave:2.6,toss:2,clap:1.8,look:2.6,stretch:2.4,hop:1.6,dance:2.8,peek:2.2};let act='',actT=0,nextAt=1.5,lastAct='';
+  function pick(t){const ks=Object.keys(ACTS).filter(k=>k!==lastAct);act=ks[Math.floor(Math.random()*ks.length)];lastAct=act;actT=t}
   function frame(now){requestAnimationFrame(frame);if(host.hidden||document.hidden)return;const t=(now-t0)/1000,talk=host.classList.contains('talk');
-    const sp=talk?2.4:1.3,amp=talk?.32:.16;let y=Math.abs(Math.sin(t*sp*Math.PI))*amp,rz=Math.sin(t*sp*Math.PI)*(talk?.22:.1),ry=Math.sin(t*.9)*.45,rx=0;
-    const jt=now/1000-jumpT,cheer=jt>=0&&jt<1.8;if(cheer){const p=(jt%.6)/.6;y+=Math.sin(p*Math.PI)*.5;ry*=.3;rz=Math.sin(jt*14)*.08}
-    root.position.y=y-.05;root.rotation.set(rx,ry,rz);let sq=1-Math.max(0,.08-y)*1.2;if(cheer){const p=(jt%.6)/.6;sq=p<.15||p>.85?.86:1+Math.sin(p*Math.PI)*.08}body.scale.set(1/sq*.98+.02,sq,1);
-    aR.rotation.z=-.4-Math.abs(Math.sin(t*(talk?9:4)))*(talk?1.5:1.1);aL.rotation.z=.3+Math.sin(t*(talk?6:2.5))*.4;if(cheer){aR.rotation.z=-2.3-Math.sin(jt*18)*.3;aL.rotation.z=2.3+Math.sin(jt*18)*.3}
-    eL.rotation.z=.35+Math.sin(t*2.2)*.12;eR.rotation.z=-.35-Math.sin(t*2.2+1)*.12;if(cheer){eL.rotation.z=.6+Math.sin(jt*20)*.25;eR.rotation.z=-.6-Math.sin(jt*20)*.25}coin.rotation.z=Math.sin(t*2)*.25;
-    const bl=(t%3.4)<.12;eyes.scale.y=bl?.12:1;eyes.position.y=bl?.13:0;
+    const sp=talk?2.4:1.1,amp=talk?.3:.08;let y=Math.abs(Math.sin(t*sp*Math.PI))*amp,rz=Math.sin(t*sp*Math.PI)*(talk?.2:.05),ry=Math.sin(t*.7)*.25,rx=0,sy=1;
+    let rR=.25+Math.sin(t*1.7)*.06,rL=-.25-Math.sin(t*1.7+1)*.06,fR=-.35,fL=-.35,coinY=0,coinSpin=0,eyeClose=0,earW=0;
+    const jt=now/1000-jumpT,cheer=jt>=0&&jt<1.8;
+    if(!talk&&!cheer){if(!act&&t>=nextAt)pick(t);if(act){const a=t-actT,d=ACTS[act];
+      if(act==='wave'){const e=bell(a,d);rR=.25+e*2.3+Math.sin(a*11)*.35*e;fR=-.35+e*.3;rz-=e*.1}
+      else if(act==='toss'){const up=1.15,ca=a<up?a/up:1;coinY=a<up?Math.sin(Math.PI*ca)*1.7:0;coinSpin=a<up?ca*Math.PI*4:0;const e=bell(a,d);rR+=e*.9;rL-=e*.9;fR=fL=-.35-e*.6;
+        if(a>up&&a<up+.25){sy=.9}eyeClose=0}
+      else if(act==='clap'){const e=bell(a,d),c=Math.abs(Math.sin(a*10));fR=fL=-.35-e*1.1;rR=.25-e*(.15+c*.45);rL=-.25+e*(.15+c*.45)}
+      else if(act==='look'){ry=Math.sin(a/d*Math.PI*2)*.95;earW=Math.sin(a*14)*.2*bell(a,d)}
+      else if(act==='stretch'){const e=ease(a/(d*.4))*(1-ease((a-d*.6)/(d*.4)));rR=.25+e*2.6;rL=-.25-e*2.6;sy=1+e*.09;eyeClose=e>.6?1:0}
+      else if(act==='hop'){const p=(a%(d/2))/(d/2);y+=Math.sin(Math.PI*p)*.35;sy=p<.12||p>.88?.88:1.04}
+      else if(act==='dance'){const e=bell(a,d);rz=Math.sin(a*6)*.22*e;rR=.25+(Math.sin(a*6)>0?2.1:.3)*e;rL=-.25-(Math.sin(a*6)<0?2.1:.3)*e;y+=Math.abs(Math.sin(a*6))*.12*e}
+      else if(act==='peek'){const e=bell(a,d);rR=.25+e*1.7;rL=-.25-e*1.7;fR=fL=-.35-e*1.35;eyeClose=e>.5&&e<.97?1:0}
+      if(a>=d){act='';nextAt=t+1.5+Math.random()*2.5}}}
+    else{act='';nextAt=t+2}
+    if(talk){rR=.25+2.2+Math.sin(t*12)*.45;fR=-.1}
+    if(cheer){const p=(jt%.6)/.6;y+=Math.sin(p*Math.PI)*.5;ry*=.3;rz=Math.sin(jt*14)*.08;sy=p<.15||p>.85?.86:1+Math.sin(p*Math.PI)*.08;rR=2.4+Math.sin(jt*18)*.3;rL=-2.4-Math.sin(jt*18)*.3;fR=fL=0;earW=Math.sin(jt*20)*.25}
+    root.position.y=y-.05;root.rotation.set(rx,ry,rz);let sq=Math.min(sy,1-Math.max(0,.06-y)*1.2);if(sy>1)sq=sy;body.scale.set(1/sq*.98+.02,sq,1);
+    aR.rotation.set(fR,0,rR);aL.rotation.set(fL,0,rL);
+    eL.rotation.z=.35+Math.sin(t*2.2)*.1+earW;eR.rotation.z=-.35-Math.sin(t*2.2+1)*.1-earW;
+    coin.position.set(0,COIN0.y+coinY,COIN0.z+coinY*.15);coin.rotation.set(Math.PI/2+coinSpin,0,Math.sin(t*2)*.2);
+    const bl=eyeClose||(t%3.4)<.12;eyes.scale.y=bl?.12:1;eyes.position.y=bl?.13:0;
     for(const k in hats)hats[k].visible=window.__hat===k;
     allMats.forEach(m=>m.uniforms.uT.value=t);rd.render(sc,cam)}
   requestAnimationFrame(frame)}
