@@ -463,9 +463,6 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 @keyframes jump{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(0) scale(1.12,.86)}50%{transform:translateY(-16px) scale(.94,1.08)}85%{transform:translateY(0) scale(1.1,.9)}}
 .masc{position:relative}
 
-#tip{position:fixed;z-index:50;pointer-events:none;width:min(300px,80vw);padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.2);font-size:13px;line-height:1.35}
-#tip h4{margin:0 0 6px;font-size:14px}#tip .tr{display:flex;gap:6px;align-items:baseline;padding:3px 0;border-top:1px dashed var(--line)}#tip .tr span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tip .tw{font-size:11px;font-weight:600;border-radius:4px;padding:0 5px;color:#fff;background:var(--sh)}#tip .tw.me{background:var(--ink);color:var(--bg)}#tip .tw.other{background:var(--brick)}#tip .more{color:var(--mute);margin-top:4px}
 #seasonFx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .wrap{position:relative;z-index:1}
 .sf{position:absolute;top:-30px;display:block;animation-name:fall,sway;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite;animation-direction:normal,alternate}
@@ -493,7 +490,6 @@ body[data-season]:not([data-season=""]){background:var(--seasonTint,var(--bg))}.
 @keyframes pop{from{transform:scale(.6) translateX(-10px);opacity:0}}
 </style>
 <div id="seasonFx" aria-hidden="true"></div>
-<div id="tip" role="tooltip" hidden></div>
 <div class="dlg" id="whoDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wT"><div class="card">
   <h3 id="wT">Bạn là ai?</h3><p class="mute" style="margin:0 0 6px">Chọn một lần, máy này sẽ nhớ.</p>
   <div class="acts" style="flex-direction:column"><button class="pri" id="wMe" style="min-height:54px;font-size:17px"></button><button id="wOt" style="min-height:54px;font-size:17px"></button></div>
@@ -640,7 +636,7 @@ async function aiStream(prompt,blob,onLine){const key=aiKey();if(!key)throw{code
 const aiErr=e=>e&&e.code==='nokey'?'Chưa có API key Gemini (vào Cài đặt để dán). Bạn nhập tay nhé.':e&&e.code==='rate_limited'?'AI đang hết lượt hoặc quá tải, thử lại sau ít phút hoặc nhập tay.':e&&e.code==='badkey'?'API key Gemini không hợp lệ, kiểm tra lại trong Cài đặt.':'Không đọc được ảnh'+(e&&e.message?' ('+e.message+')':'')+'. Thử lại hoặc nhập tay.';
 
 /* ---------- views ---------- */
-function go(v,id){$('#tip').hidden=true;S.view=v;S.editItems=false;if(id!==undefined)S.cur=id;['List','Bill','Edit','Month','Debt','Set','Log','Loan','Rent','Noti'].forEach(n=>$('#v'+n).hidden=n.toLowerCase()!==v);$('#mnav').hidden=!['list','month'].includes(v);render();if(v==='edit')renderForm();window.scrollTo(0,0)}
+function go(v,id){S.view=v;S.editItems=false;if(id!==undefined)S.cur=id;['List','Bill','Edit','Month','Debt','Set','Log','Loan','Rent','Noti'].forEach(n=>$('#v'+n).hidden=n.toLowerCase()!==v);$('#mnav').hidden=!['list','month'].includes(v);render();if(v==='edit')renderForm();window.scrollTo(0,0)}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go('list'));
 $('#toMonth').onclick=()=>go('month');$('#toDebt').onclick=()=>go('debt');
 async function saveDebt(d){if(local){S.debt=d;lsSave();render();return}await db.doc('meta/debt').set(d)}
@@ -1127,16 +1123,6 @@ function applyTheme(){let v='auto';try{v=localStorage.getItem('ctc-theme')||'aut
   document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeV===v))}
 $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-theme-v]');if(!b)return;try{localStorage.setItem('ctc-theme',b.dataset.themeV)}catch(er){}applyTheme()});
 applyTheme();
-/* ---------- hover hint on list rows (mouse only) ---------- */
-if(matchMedia('(hover:hover) and (pointer:fine)').matches){const tip=$('#tip');let tipId='';
-  const place=e=>{const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);tip.style.left=x+'px';tip.style.top=y+'px'};
-  $('#days').addEventListener('mousemove',e=>{const r=e.target.closest('.row');if(!r){tip.hidden=true;tipId='';return}
-    if(r.dataset.open!==tipId){tipId=r.dataset.open;const b=allBills().find(x=>x.id===tipId);if(!b){tip.hidden=true;return}
-      const M=esc(S.names.me),N=esc(S.names.other),lab={me:M,other:N,both:'Chia đôi'},its=b.items.slice(0,12);
-      tip.innerHTML=`<h4>${esc(b.store||'Hóa đơn')} · ${b.items.length} món</h4>`+its.map(i=>`<div class="tr"><span>${esc(i.name)}${i.sl?' <i class="mute" style="font-style:normal">×'+esc(i.sl)+'</i>':''}</span><span class="num">${fmt(i.amount)}</span><span class="tw ${i.owner}">${lab[i.owner]||'?'}</span></div>`).join('')+(b.items.length>12?`<div class="more">và ${b.items.length-12} món khác…</div>`:'');
-      tip.hidden=false}place(e)});
-  $('#days').addEventListener('mouseleave',()=>{tip.hidden=true;tipId=''});
-  document.addEventListener('scroll',()=>{tip.hidden=true;tipId=''},{passive:true})}
 $('#saveNames').onclick=async()=>{const n={me:$('#nMe').value.trim()||'Tôi',other:$('#nOt').value.trim()||'Đối phương'};try{await setNames(n);S.names=n;render();status('Đã lưu tên.');log('Đổi tên thành '+n.me+' và '+n.other,{view:'set'})}catch(e){status('Không lưu được tên.')}};
 $('#namesBox').addEventListener('toggle',()=>{$('#nMe').value=S.names.me;$('#nOt').value=S.names.other});
 /* ---------- export ---------- */
