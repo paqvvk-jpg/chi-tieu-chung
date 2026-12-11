@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chi tiêu chung</title>
 <meta name="theme-color" content="#171513">
+<script>try{var tm=localStorage.getItem("ctc-theme");if(tm==="light"||tm==="dark")document.documentElement.dataset.theme=tm}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -383,6 +384,11 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 <section id="vSet" hidden>
   <button class="back" data-back><span aria-hidden="true" style="font-size:28px;line-height:1;margin-top:-3px">‹</span> Về danh sách</button>
   <div class="card names">
+    <h3 style="margin:0 0 6px">Nền sáng / tối</h3>
+    <p class="hint" style="font-size:14px;margin:0 0 8px">"Theo máy" sẽ đổi theo cài đặt sáng/tối của điện thoại hoặc máy tính. Chỉ áp dụng trên máy này.</p>
+    <div class="seg" id="themeSeg" role="group" aria-label="Nền sáng hoặc tối"><button data-theme-v="auto">Theo máy</button><button data-theme-v="light">Sáng</button><button data-theme-v="dark">Tối</button></div>
+  </div>
+  <div class="card names">
     <h3 style="margin:0 0 6px">Giao diện theo mùa</h3>
     <p class="hint" style="font-size:14px;margin:0 0 8px">Thêm hoa lá, tuyết rơi và đồ trang trí nhẹ nhàng. Chỉ áp dụng trên máy này.</p>
     <div class="seg" id="seasonSeg" role="group" aria-label="Giao diện theo mùa" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-season="auto">Tự động</button><button data-season="spring">Xuân</button><button data-season="summer">Hạ</button><button data-season="autumn">Thu</button><button data-season="winter">Đông · Noel</button><button data-season="off">Tắt</button></div>
@@ -428,7 +434,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:15</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:25</p>
 </section>
 </div>
 
@@ -1131,6 +1137,10 @@ function applySeason(){const k=curSeason(),z=SEASON[k],L=$('#seasonFx'),D=$('#sd
     const sz=k==='summer'?10+Math.random()*12:12+Math.random()*12;e.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${14+Math.random()*12}s,${3+Math.random()*3}s;animation-delay:${-Math.random()*20}s,${-Math.random()*3}s;opacity:${.45+Math.random()*.35}`+(k==='summer'?';animation-name:rise,sway':'');L.appendChild(e)}}
 $('#seasonSeg').addEventListener('click',e=>{const b=e.target.closest('[data-season]');if(!b)return;seasonPref=b.dataset.season;try{localStorage.setItem('ctc-season',seasonPref)}catch(er){}applySeason()});
 applySeason();
+function applyTheme(){let v='auto';try{v=localStorage.getItem('ctc-theme')||'auto'}catch(e){}if(v==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;
+  document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeV===v))}
+$('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-theme-v]');if(!b)return;try{localStorage.setItem('ctc-theme',b.dataset.themeV)}catch(er){}applyTheme()});
+applyTheme();
 /* ---------- hover hint on list rows (mouse only) ---------- */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){const tip=$('#tip');let tipId='';
   const place=e=>{const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);tip.style.left=x+'px';tip.style.top=y+'px'};
