@@ -369,7 +369,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 20:50</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 21:00</p>
 </section>
 </div>
 
@@ -867,7 +867,7 @@ $('#expBtn').onclick=async()=>{const b=$('#expBtn');b.disabled=true;b.textConten
   b.disabled=false;b.textContent='Xuất tổng kết (ảnh, PDF)'};
 $('#expClose').onclick=()=>{$('#expDlg').hidden=true};
 const fname=ext=>{const[y,m]=S.month.split('-');return 'Tong ket chi tieu thang '+m+'-'+y+'.'+ext};
-async function saveFile(blob,name){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});$('#expMsg').textContent='Đã mở chia sẻ: '+name;return}}catch(e){if(e&&e.name==='AbortError')return}
+async function saveFile(blob,name){const mobile=matchMedia('(pointer:coarse)').matches&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);try{const f=new File([blob],name,{type:blob.type});if(mobile&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});$('#expMsg').textContent='Đã mở chia sẻ: '+name;return}}catch(e){if(e&&e.name==='AbortError')return}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('#expMsg').textContent='Đã tải: '+name}
 $('#expPng').onclick=async()=>{if(!EXP)return;const blob=await new Promise(r=>EXP.cv.toBlob(r,'image/png'));saveFile(blob,fname('png'))};
 $('#expPdf').onclick=async()=>{if(!EXP)return;$('#expMsg').textContent='Đang tạo PDF…';
