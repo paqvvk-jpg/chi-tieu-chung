@@ -441,7 +441,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:00</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:05</p>
 </section>
 </div>
 
@@ -933,8 +933,8 @@ $('#dSave').onclick=async()=>{const m=$('#dM').value,a=money($('#dA').value);if(
 $('#oSave').onclick=async()=>{if(S.debt.opening){status('Nợ từ trước đã được nhập và bị khoá.');return}try{const ov=money($('#dO').value);await saveDebt({...S.debt,opening:ov});status('Đã lưu nợ từ trước.');log('Nhập nợ từ trước '+fmt(ov),{view:'debt'})}catch(e){status('Không lưu được.')}};
 document.querySelectorAll('.names').forEach(d=>d.addEventListener('toggle',()=>{if($('#dO'))$('#dO').value=vn(S.debt.opening)}));
 /* ---------- PIN, hide, reset ---------- */
-try{S.hide=localStorage.getItem('ctc-hide')==='1'}catch(e){}
-document.querySelectorAll('.eye').forEach(b=>b.onclick=e=>{e.stopPropagation();S.hide=!S.hide;try{localStorage.setItem('ctc-hide',S.hide?'1':'0')}catch(er){}render()});
+S.hide=true;
+document.querySelectorAll('.eye').forEach(b=>b.onclick=e=>{e.stopPropagation();S.hide=!S.hide;render()});
 $('#toSet').onclick=()=>go('set');$('#toLog').onclick=()=>go('log');
 function askPin(title,msg){return new Promise(res=>{const d=$('#dlg'),i=$('#dPin');$('#dT').textContent=title;$('#dMsg').textContent=msg;$('#dErr').textContent='';i.value='';d.hidden=false;setTimeout(()=>i.focus(),50);
   const end=v=>{d.hidden=true;$('#dOk').onclick=$('#dNo').onclick=i.onkeydown=null;res(v)};
