@@ -268,7 +268,7 @@ select{min-height:44px;font-size:16px;width:100%;border:1px solid var(--line);bo
     <div class="two"><div><label for="dM">Tháng</label><input id="dM" type="month"></div><div><label for="dA">Số nợ cộng thêm</label><input id="dA" class="amt" inputmode="decimal" placeholder="VD 5.316k"></div></div>
     <button id="dSave">Lưu tháng này</button>
     <div class="two" id="oRow" style="margin-top:14px"><div><label for="dO">Nợ từ trước nữa</label><input id="dO" class="amt" inputmode="decimal"></div><div style="align-self:end"><button id="oSave" style="width:100%">Lưu</button></div></div>
-    <p class="hint">Tháng đã nhập sẽ bị khoá, không sửa hay xoá ở đây. Muốn xoá thì vào Cài đặt (cần mã PIN). Gõ tắt: 5316k = 5.316.000 đ.</p>
+    <p class="hint">Tháng đã nhập sẽ bị khoá, không sửa hay xoá được. Nợ chỉ giảm khi ghi khoản đã trả. Gõ tắt: 5316k = 5.316.000 đ.</p>
   </details>
 </section>
 
@@ -430,28 +430,21 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <div class="acts" style="margin-top:10px"><button id="pinSet">Đặt mã PIN</button></div>
   </div>
   <div class="card names own">
-    <h3 style="margin:0 0 6px">Xoá số nợ</h3>
-    <p class="hint" style="font-size:14px">Chọn một tháng nợ nhập tay hoặc một khoản đã trả để xoá. Cần mã PIN. Nợ tính từ hóa đơn thì xoá bằng cách xoá hóa đơn đó.</p>
-    <select id="delSel" aria-label="Mục cần xoá" style="margin-top:8px"></select>
-    <div class="acts" style="margin-top:10px"><button class="danger" id="delDebt">Xoá mục đã chọn</button></div>
-  </div>
-  <div class="card names own">
     <h3 style="margin:0 0 6px">Nhập dữ liệu từ file</h3>
     <p class="hint" style="font-size:14px">Chọn file .json dữ liệu cũ để chuyển vào web. Cần mã PIN.</p>
     <label class="up2"><input type="file" id="impFile" accept=".json,application/json" hidden>Chọn file dữ liệu (.json)</label>
   </div>
   <div class="card names own">
     <h3 style="margin:0 0 6px">Reset dữ liệu</h3>
-    <p class="hint" style="font-size:14px">Tick vào những phần muốn xoá. Tên hai người, mã PIN và API key luôn được giữ lại. Không hoàn tác được.</p>
+    <p class="hint" style="font-size:14px">Tick vào những phần muốn xoá. Số nợ cũ, các khoản đã trả, tên hai người, mã PIN và API key luôn được giữ lại. Không hoàn tác được.</p>
     <div class="rsl">
       <label class="rck"><input type="checkbox" data-rs="bills"><span><b>Hóa đơn</b><small>Tất cả hóa đơn, tiền mượn, tiền trọ và ảnh hóa đơn</small></span></label>
-      <label class="rck"><input type="checkbox" data-rs="debt"><span><b>Số nợ</b><small>Nợ các tháng cũ, nợ từ trước và các khoản đã trả</small></span></label>
       <label class="rck"><input type="checkbox" data-rs="log"><span><b>Lịch sử</b><small>Toàn bộ lịch sử nhập liệu và truy cập</small></span></label>
       <label class="rck"><input type="checkbox" data-rs="noti"><span><b>Thông báo</b><small>Xoá danh sách thông báo, số đỏ trên chuông về 0</small></span></label>
     </div>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll" disabled>Xoá mục đã chọn</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:45</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:50</p>
 </section>
 </div>
 
@@ -777,11 +770,6 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
       +`<h3 class="lgh">Nhập liệu</h3>`+(ED.length?rows(ED):'<p class="empty">Chưa có thao tác nào được ghi lại.</p>');
     const vb=$('#logList .visbox');if(vb)vb.addEventListener('toggle',()=>{S.visOpen=vb.open})}
   if(S.view==='set'){renderSetExtra();renderAI()}
-  if(S.view==='set'){const ml=k=>{const[yy,mm]=k.split('-');return 'Tháng '+(+mm)+'/'+yy};const o=[];
-    Object.keys(S.debt.manual||{}).sort().reverse().forEach(k=>o.push(['m:'+k,ml(k)+' · nợ +'+fmt(S.debt.manual[k])]));
-    [...(S.debt.paid||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(p=>o.push(['p:'+p.id,'Đã trả '+String(p.date).split('-').reverse().join('/')+' · −'+fmt(p.amount)]));
-    if(S.debt.opening)o.push(['o','Nợ từ trước · '+fmt(S.debt.opening)]);
-    const sel=$('#delSel'),keep=sel.value;sel.innerHTML=o.length?o.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join(''):'<option value="">Chưa có mục nào</option>';if(o.some(x=>x[0]===keep))sel.value=keep;$('#delDebt').disabled=!o.length}
   if(S.view==='list'){
     const cnt=k=>k==='all'?bs.length:bs.filter(b=>srcOf(b)===k).length;
     $('#chips').innerHTML=[['all','Tất cả',''],['bhx','BHX','var(--bhx)'],['shopee','Shopee','var(--shp)'],['nuoc','Nước thùng','var(--wat)'],['cgv','CGV','var(--cgv)'],['kfm','Kingfood','var(--kfm)'],['loan','Tiền mượn','var(--loan)'],['rent','Tiền trọ','var(--rent)'],['','Mua ngoài, nhập tay','']].map(([k,l,c])=>`<button data-filter="${k}" aria-pressed="${S.filter===k}"${c?` style="--c:${c}"`:''}>${k==='all'?'':'<i></i>'}${l} <span class="num">${cnt(k)}</span></button>`).join('');
@@ -942,7 +930,7 @@ $('#billBox').addEventListener('click',async e=>{
   else if(btn.hasAttribute('data-del')){if(await needPin('Xoá hóa đơn','Nhập mã PIN để xoá hóa đơn '+(x.store||'')+' ('+fmt(calc(x).net)+').')){await delBill(x.id);go('list');status('Đã xoá hóa đơn.');log('Xoá hóa đơn '+billLab(x)+' · '+fmt(calc(x).net))}}
   }catch(er){status('Không cập nhật được: '+(er&&er.message||er))}});
 $('#dSave').onclick=async()=>{const m=$('#dM').value,a=money($('#dA').value);if(!m){status('Chọn tháng.');return}
-  if(S.debt.manual&&S.debt.manual[m]!=null){status('Tháng này đã có số nợ và đã bị khoá. Muốn xoá thì vào Cài đặt.');return}if(!a){status('Nhập số tiền.');return}
+  if(S.debt.manual&&S.debt.manual[m]!=null){status('Tháng này đã có số nợ và đã bị khoá, không sửa được.');return}if(!a){status('Nhập số tiền.');return}
   try{await saveDebt({...S.debt,manual:{...S.debt.manual,[m]:a}});$('#dA').value='';status('Đã lưu số nợ tháng '+m.slice(5)+'.');log('Nhập nợ tháng '+(+m.slice(5))+'/'+m.slice(0,4)+' +'+fmt(a),{view:'debt'})}catch(e){status('Không lưu được.')}};
 $('#oSave').onclick=async()=>{if(S.debt.opening){status('Nợ từ trước đã được nhập và bị khoá.');return}try{const ov=money($('#dO').value);await saveDebt({...S.debt,opening:ov});status('Đã lưu nợ từ trước.');log('Nhập nợ từ trước '+fmt(ov),{view:'debt'})}catch(e){status('Không lưu được.')}};
 document.querySelectorAll('.names').forEach(d=>d.addEventListener('toggle',()=>{if($('#dO'))$('#dO').value=vn(S.debt.opening)}));
@@ -966,12 +954,11 @@ async function needPin(title,msg){if(!S.pin){status('Bạn cần đặt mã PIN 
 $('#pinSet').onclick=async()=>{if(S.pin&&!await needPin('Đổi mã PIN','Nhập mã PIN hiện tại.'))return;await setNewPin()};
 document.querySelectorAll('[data-rs]').forEach(c=>c.addEventListener('change',()=>{$('#resetAll').disabled=![...document.querySelectorAll('[data-rs]')].some(x=>x.checked)}));
 $('#resetAll').onclick=async()=>{const sel=[...document.querySelectorAll('[data-rs]')].filter(x=>x.checked).map(x=>x.dataset.rs);if(!sel.length)return;
-  const LB={bills:'hóa đơn',debt:'số nợ',log:'lịch sử',noti:'thông báo'},what=sel.map(k=>LB[k]).join(', ');
+  const LB={bills:'hóa đơn',log:'lịch sử',noti:'thông báo'},what=sel.map(k=>LB[k]).join(', ');
   if(!await needPin('Xoá '+what,'Sẽ xoá vĩnh viễn: '+what+'. Nhập mã PIN để xác nhận.'))return;
-  try{if(local){if(sel.includes('bills')){S.bills=[];S.settle={}}if(sel.includes('debt'))S.debt={opening:0,manual:{},paid:[]};if(sel.includes('log'))S.log=[];lsSave()}
+  try{if(local){if(sel.includes('bills')){S.bills=[];S.settle={}}if(sel.includes('log'))S.log=[];lsSave()}
     else{if(sel.includes('bills')){const all=await db.collection('bills').get();for(const d of all.docs){const im=d.data().img;if(im&&/^img_/.test(im))await db.doc('meta/'+im).delete().catch(()=>{});await d.ref.delete()}
         S.old={};await db.doc('meta/months').delete().catch(()=>{});for(const k of Object.keys(S.settle))await db.doc('settlements/'+k).delete()}
-      if(sel.includes('debt')){await db.doc('meta/debt').delete();S.debt={opening:0,manual:{},paid:[]}}
       if(sel.includes('log')){const all=await db.collection('log').get();for(const d of all.docs)await d.ref.delete()}
       if(sel.includes('noti'))await db.doc('meta/noti').set({clearedAt:Date.now()})}
     if(sel.includes('noti')){S.notiClear=Date.now();S.bills.forEach(markSeen)}
@@ -979,11 +966,6 @@ $('#resetAll').onclick=async()=>{const sel=[...document.querySelectorAll('[data-
     if(!sel.includes('log')||sel.length>1)log('Xoá dữ liệu: '+what);go('list')}catch(e){status('Xoá chưa xong: '+(e&&e.message||e))}};
 $('#pSave').onclick=async()=>{const d=$('#pD').value,a=money($('#pA').value);if(!d||!a){status('Nhập ngày và số tiền đã trả.');return}
   try{await saveDebt({...S.debt,paid:[...(S.debt.paid||[]),{id:newId(),date:d,amount:a}]});$('#pA').value='';status('Đã ghi '+S.names.other+' trả '+fmt(a)+'.');log('Ghi '+S.names.other+' đã trả '+fmt(a)+' ngày '+d.split('-').reverse().join('/'),{view:'debt'})}catch(e){status('Không lưu được.')}};
-$('#delDebt').onclick=async()=>{const v=$('#delSel').value;if(!v)return;const lab=$('#delSel').selectedOptions[0].textContent;
-  if(!await needPin('Xoá số nợ','Xoá mục: '+lab+'. Nhập mã PIN để tiếp tục.'))return;
-  const d={...S.debt,manual:{...S.debt.manual},paid:[...(S.debt.paid||[])]};
-  if(v==='o')d.opening=0;else if(v.startsWith('m:'))delete d.manual[v.slice(2)];else if(v.startsWith('p:'))d.paid=d.paid.filter(p=>p.id!==v.slice(2));
-  try{await saveDebt(d);status('Đã xoá: '+lab+'.');log('Xoá số nợ: '+lab,{view:'debt'})}catch(e){status('Không xoá được.')}};
 /* ---------- who / Hào mode ---------- */
 function setWho(w){S.who=w;try{localStorage.setItem('ctc-who',w)}catch(e){}document.body.classList.toggle('hao',w==='other');render()}
 document.body.classList.toggle('hao',S.who==='other');
