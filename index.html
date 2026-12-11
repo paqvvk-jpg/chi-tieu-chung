@@ -107,18 +107,41 @@ label.up svg{width:26px;height:26px}
 </style>
 <section id="vList">
 <div class="masc" id="mascot" hidden>
-  <button class="mbody" id="mBody" aria-label="Xem thông báo"><svg viewBox="0 0 80 96" aria-hidden="true">
-  <ellipse cx="40" cy="92" rx="22" ry="3.5" fill="rgba(0,0,0,.18)"/>
-  <g class="m-arm-l"><path d="M14 50 Q4 46 6 36" stroke="#141210" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-  <g class="m-arm-r"><path d="M66 50 Q77 44 74 33" stroke="#141210" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-  <path d="M14 10 Q14 5 19 5 H61 Q66 5 66 10 V78 L60 84 L54 78 L48 84 L42 78 L36 84 L30 78 L24 84 L18 78 L14 82 Z" fill="#fffdf6" stroke="#141210" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M14 10 Q14 5 19 5 H61 Q66 5 66 10 V16 H14 Z" fill="#c8371e"/>
-  <g class="m-eyes"><ellipse cx="31" cy="34" rx="3.6" ry="4.6" fill="#141210"/><ellipse cx="49" cy="34" rx="3.6" ry="4.6" fill="#141210"/>
-  <circle cx="32.2" cy="32.4" r="1.2" fill="#fff"/><circle cx="50.2" cy="32.4" r="1.2" fill="#fff"/></g>
-  <ellipse cx="24" cy="44" rx="4" ry="2.4" fill="#f4a08a" opacity=".8"/><ellipse cx="56" cy="44" rx="4" ry="2.4" fill="#f4a08a" opacity=".8"/>
-  <path d="M34 44 Q40 50 46 44" stroke="#141210" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  <path d="M24 58 H56 M24 65 H48" stroke="#d4cec5" stroke-width="2.5" stroke-linecap="round"/>
-  <text x="40" y="74" text-anchor="middle" font-size="7" font-weight="700" fill="#178a3c" font-family="system-ui">₫</text>
+  <button class="mbody" id="mBody" aria-label="Xem thông báo"><svg viewBox="0 0 100 110" aria-hidden="true">
+  <defs>
+    <filter id="fur" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="furtex"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="8"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .35  0 0 0 .55 -.18"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <radialGradient id="gBody" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fffefa"/><stop offset=".55" stop-color="#f6eedf"/><stop offset="1" stop-color="#d9c8ad"/></radialGradient>
+    <radialGradient id="gEar" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#d6c3a5"/></radialGradient>
+    <radialGradient id="gIn" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffc4c4"/><stop offset="1" stop-color="#e99a9a"/></radialGradient>
+    <radialGradient id="gEye" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#3b3046"/><stop offset="1" stop-color="#0c0a10"/></radialGradient>
+    <radialGradient id="gCoin" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff2a8"/><stop offset=".6" stop-color="#f0b72e"/><stop offset="1" stop-color="#b9801a"/></radialGradient>
+    <radialGradient id="gCheek"><stop offset="0" stop-color="#ff8f8f" stop-opacity=".75"/><stop offset="1" stop-color="#ff8f8f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="50" cy="104" rx="28" ry="4.5" fill="rgba(0,0,0,.22)"/>
+  <g filter="url(#fur)">
+    <ellipse cx="26" cy="22" rx="11" ry="13" fill="url(#gEar)" transform="rotate(-20 26 22)"/>
+    <ellipse cx="74" cy="22" rx="11" ry="13" fill="url(#gEar)" transform="rotate(20 74 22)"/>
+  </g>
+  <ellipse cx="26.5" cy="23" rx="5.5" ry="7" fill="url(#gIn)" transform="rotate(-20 26 23)"/>
+  <ellipse cx="73.5" cy="23" rx="5.5" ry="7" fill="url(#gIn)" transform="rotate(20 73 23)"/>
+  <g filter="url(#fur)">
+    <ellipse cx="38" cy="99" rx="9" ry="6" fill="#e6d6bd"/><ellipse cx="62" cy="99" rx="9" ry="6" fill="#e6d6bd"/>
+    <ellipse cx="50" cy="60" rx="38" ry="40" fill="url(#gBody)"/>
+  </g>
+  <ellipse cx="50" cy="60" rx="36" ry="38" fill="#fff" filter="url(#furtex)" opacity=".5"/>
+  <ellipse cx="36" cy="36" rx="13" ry="7" fill="#fff" opacity=".55" transform="rotate(-25 36 36)"/>
+  <g class="m-eyes">
+    <ellipse cx="37" cy="55" rx="7" ry="8.5" fill="url(#gEye)"/><ellipse cx="63" cy="55" rx="7" ry="8.5" fill="url(#gEye)"/>
+    <circle cx="39.5" cy="51.5" r="2.8" fill="#fff"/><circle cx="65.5" cy="51.5" r="2.8" fill="#fff"/>
+    <circle cx="35" cy="59" r="1.3" fill="#fff" opacity=".8"/><circle cx="61" cy="59" r="1.3" fill="#fff" opacity=".8"/>
+  </g>
+  <ellipse cx="27" cy="66" rx="7" ry="4.5" fill="url(#gCheek)"/><ellipse cx="73" cy="66" rx="7" ry="4.5" fill="url(#gCheek)"/>
+  <ellipse cx="50" cy="63" rx="2.4" ry="1.7" fill="#7a4b4b"/>
+  <path d="M45.5 67 Q48 70 50 67.5 Q52 70 54.5 67" stroke="#7a4b4b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <g class="m-arm-l" filter="url(#fur)"><ellipse cx="19" cy="76" rx="8" ry="10" fill="#efe3cf" transform="rotate(25 19 76)"/></g>
+  <g class="m-coin"><circle cx="50" cy="86" r="10" fill="url(#gCoin)" stroke="#a7700f" stroke-width="1.2"/><circle cx="50" cy="86" r="7" fill="none" stroke="#c98d17" stroke-width=".8"/><text x="50" y="90" text-anchor="middle" font-size="10" font-weight="800" fill="#8a5a0a" font-family="system-ui">₫</text><ellipse cx="46" cy="81.5" rx="3" ry="1.6" fill="#fff" opacity=".7"/></g>
+  <g class="m-arm-r" filter="url(#fur)"><ellipse cx="81" cy="76" rx="8" ry="10" fill="#efe3cf" transform="rotate(-25 81 76)"/></g>
 </svg></button>
   <div class="bub" id="bub" hidden role="status"><span id="bubTxt"></span><button class="bubx" id="bubX" aria-label="Ẩn lời nhắn">×</button></div>
 </div>
@@ -400,7 +423,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 22:25</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 22:35</p>
 </section>
 </div>
 
@@ -410,12 +433,13 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 .pin{font-size:30px;letter-spacing:.6em;text-align:center;padding-left:.6em;min-height:60px;margin-top:10px}
 </style>
 <style>
-.masc{display:flex;align-items:center;gap:8px;margin:14px 0 12px;min-height:96px}
-.mbody{flex:none;width:80px;height:96px;padding:0;border:0;background:none;min-height:0;animation:bob 1.5s ease-in-out infinite;transform-origin:50% 95%}
+.masc{display:flex;align-items:center;gap:8px;margin:14px 0 12px;min-height:106px}
+.mbody{flex:none;width:96px;height:106px;padding:0;border:0;background:none;min-height:0;animation:bob 1.5s ease-in-out infinite;transform-origin:50% 95%}
 .mbody svg{width:100%;height:100%;overflow:visible}
-.m-eyes{animation:blink 3.2s infinite;transform-origin:40px 34px}
-.m-arm-r{transform-origin:66px 50px;animation:wave .9s ease-in-out infinite}
-.m-arm-l{transform-origin:14px 50px;animation:wavel 1.8s ease-in-out infinite}
+.m-eyes{animation:blink 3.2s infinite;transform-origin:50px 55px}
+.m-arm-r{transform-origin:76px 70px;animation:wave .9s ease-in-out infinite}
+.m-coin{transform-origin:50px 86px;animation:coin 2.4s ease-in-out infinite}@keyframes coin{50%{transform:rotate(-12deg) translateY(-2px)}}
+.m-arm-l{transform-origin:24px 70px;animation:wavel 1.8s ease-in-out infinite}
 .masc.talk .mbody{animation:hype .7s ease-in-out infinite}
 .masc.talk .m-arm-r,.masc.talk .m-arm-l{animation-duration:.35s}
 .masc.jump .mbody{animation:jump .7s cubic-bezier(.3,1.6,.5,1) 3}
