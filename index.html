@@ -384,7 +384,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 22:05</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 22:15</p>
 </section>
 </div>
 
@@ -393,6 +393,42 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 .dlg .card{width:min(360px,100%)}.dlg h3{margin:0 0 6px;font-size:20px}
 .pin{font-size:30px;letter-spacing:.6em;text-align:center;padding-left:.6em;min-height:60px;margin-top:10px}
 </style>
+<style>
+.masc{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:flex-end;gap:4px;pointer-events:none}
+.masc>*{pointer-events:auto}
+.mbody{width:76px;height:92px;padding:0;border:0;background:none;min-height:0;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.mbody svg{width:100%;height:100%;overflow:visible}
+.m-eyes{animation:blink 4.2s infinite;transform-origin:40px 34px}
+.m-arm-r{transform-origin:66px 50px}
+.masc.talk .m-arm-r{animation:wave 1s ease-in-out infinite}
+.masc.jump .mbody{animation:jump .55s ease-in-out 3}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-2deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes wave{50%{transform:rotate(-28deg)}}
+@keyframes jump{40%{transform:translateY(-22px) scale(1.04,.96)}70%{transform:translateY(0) scale(1.06,.92)}}
+.bub{position:relative;max-width:min(230px,62vw);margin-bottom:58px;padding:10px 30px 10px 12px;border-radius:14px 14px 4px 14px;background:var(--panel);border:2px solid var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:14px;line-height:1.35;cursor:pointer;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.bub b{color:var(--brick)}
+.bub::after{content:"";position:absolute;right:-9px;bottom:8px;border:8px solid transparent;border-left-color:var(--ink);border-right:0}
+.bubx{position:absolute;top:2px;right:2px;width:26px;height:26px;min-height:0;padding:0;border:0;background:none;color:var(--mute);font-size:18px;line-height:1}
+@keyframes pop{from{transform:scale(.6) translateY(10px);opacity:0}}
+.wrap{padding-bottom:120px}
+</style>
+<div class="masc" id="mascot" hidden>
+  <div class="bub" id="bub" hidden role="status"><span id="bubTxt"></span><button class="bubx" id="bubX" aria-label="Ẩn lời nhắn">×</button></div>
+  <button class="mbody" id="mBody" aria-label="Xem thông báo"><svg viewBox="0 0 80 96" aria-hidden="true">
+  <ellipse cx="40" cy="92" rx="22" ry="3.5" fill="rgba(0,0,0,.18)"/>
+  <g class="m-arm-l"><path d="M14 50 Q4 46 6 36" stroke="#141210" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  <g class="m-arm-r"><path d="M66 50 Q77 44 74 33" stroke="#141210" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  <path d="M14 10 Q14 5 19 5 H61 Q66 5 66 10 V78 L60 84 L54 78 L48 84 L42 78 L36 84 L30 78 L24 84 L18 78 L14 82 Z" fill="#fffdf6" stroke="#141210" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M14 10 Q14 5 19 5 H61 Q66 5 66 10 V16 H14 Z" fill="#c8371e"/>
+  <g class="m-eyes"><ellipse cx="31" cy="34" rx="3.6" ry="4.6" fill="#141210"/><ellipse cx="49" cy="34" rx="3.6" ry="4.6" fill="#141210"/>
+  <circle cx="32.2" cy="32.4" r="1.2" fill="#fff"/><circle cx="50.2" cy="32.4" r="1.2" fill="#fff"/></g>
+  <ellipse cx="24" cy="44" rx="4" ry="2.4" fill="#f4a08a" opacity=".8"/><ellipse cx="56" cy="44" rx="4" ry="2.4" fill="#f4a08a" opacity=".8"/>
+  <path d="M34 44 Q40 50 46 44" stroke="#141210" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M24 58 H56 M24 65 H48" stroke="#d4cec5" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="40" y="74" text-anchor="middle" font-size="7" font-weight="700" fill="#178a3c" font-family="system-ui">₫</text>
+</svg></button>
+</div>
 <div class="dlg" id="whoDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wT"><div class="card">
   <h3 id="wT">Bạn là ai?</h3><p class="mute" style="margin:0 0 6px">Chọn một lần, máy này sẽ nhớ.</p>
   <div class="acts" style="flex-direction:column"><button class="pri" id="wMe" style="min-height:54px;font-size:17px"></button><button id="wOt" style="min-height:54px;font-size:17px"></button></div>
@@ -602,7 +638,7 @@ function totals(){const t={net:0,me:0,ot:0,sh:0,loan:0};for(const b of monthBill
 const segHtml=(sel,data)=>{const M=esc(S.names.me),N=esc(S.names.other);
   return `<div class="seg" role="group" aria-label="Ai chịu món này">${[['me',M],['other',N],['both','Chia đôi']].map(([o,l])=>`<button class="${o}" ${data}="${o}" aria-pressed="${sel===o}">${l}</button>`).join('')}</div>`};
 const dLabel=s=>{const[y,m,d]=s.split('-').map(Number);return{d,wd:WD[new Date(y,m-1,d).getDay()],full:WD[new Date(y,m-1,d).getDay()]+', '+d+'/'+m+'/'+y}};
-function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;document.title=(n?'('+n+') ':'')+'Chi tiêu chung';const bd=$('#badge');bd.hidden=!n;bd.textContent=n>9?'9+':n}
+function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;document.title=(n?'('+n+') ':'')+'Chi tiêu chung';const bd=$('#badge');bd.hidden=!n;bd.textContent=n>9?'9+':n;mascot(n)}
   if(S.view==='noti'){const otherW=S.who==='other'?'me':'other',nm=w=>w==='other'?S.names.other:S.names.me;
     const list=S.bills.filter(b=>(b.updBy||b.by||'me')!==S.who).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,30);
     const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'vừa xong':m<60?m+' phút trước':m<1440?Math.round(m/60)+' giờ trước':Math.round(m/1440)+' ngày trước'};
@@ -900,6 +936,17 @@ async function runQty(x,blob,saveImgToo){status('AI đang đọc số lượng�
     await saveBill({...cur,items,img:img||cur.img||null,updatedAt:Date.now()});status('AI đã cập nhật số lượng cho '+n+' món.');log('AI cập nhật số lượng cho '+n+' món ('+billLab(cur)+')',{bill:cur.id})}
   catch(e){status(aiErr(e))}}
 $('#toNoti').onclick=()=>go('noti');
+/* ---------- mascot ---------- */
+let mLastN=-1,mHidden=-1;
+function mascot(n){const m=$('#mascot');m.hidden=S.view!=='list'||!S.ready;if(m.hidden)return;
+  const show=n>0&&mHidden!==n;$('#bub').hidden=!show;m.classList.toggle('talk',show);
+  if(show){const nw=S.bills.filter(isNew).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)),who=esc(S.who==='other'?S.names.me:S.names.other),b=nw[0];
+    $('#bubTxt').innerHTML=n===1?`Ê! <b>${who}</b> vừa ${b.createdAt&&(b.updatedAt||0)-b.createdAt<1000?'thêm':'cập nhật'} ${b.kind==='loan'?'khoản mượn':b.kind==='rent'?'tiền trọ':'hóa đơn'} <b>${esc(b.store||'mới')}</b> đó. Chạm mình để xem nha!`
+      :`Ê! <b>${who}</b> vừa cập nhật <b>${n} hóa đơn</b> đó. Chạm mình để xem nha!`}
+  if(n>mLastN&&mLastN>=0&&n>0){m.classList.remove('jump');void m.offsetWidth;m.classList.add('jump');setTimeout(()=>m.classList.remove('jump'),1800)}
+  mLastN=n}
+$('#mBody').onclick=()=>{const n=S.bills.filter(isNew).length;if(n===1){const b=S.bills.find(isNew);S.month=b.date.slice(0,7);go('bill',b.id)}else go('noti')};
+$('#bub').onclick=e=>{if(e.target.id==='bubX'){mHidden=S.bills.filter(isNew).length;render();return}$('#mBody').click()};
 $('#notiAll').onclick=()=>{S.bills.forEach(markSeen);render()};
 $('#notiList').addEventListener('click',e=>{const b=e.target.closest('[data-nb]');if(!b)return;const x=allBills().find(y=>y.id===b.dataset.nb);if(x){S.month=x.date.slice(0,7);go('bill',x.id)}});
 $('#saveNames').onclick=async()=>{const n={me:$('#nMe').value.trim()||'Tôi',other:$('#nOt').value.trim()||'Đối phương'};try{await setNames(n);S.names=n;render();status('Đã lưu tên.');log('Đổi tên thành '+n.me+' và '+n.other,{view:'set'})}catch(e){status('Không lưu được tên.')}};
