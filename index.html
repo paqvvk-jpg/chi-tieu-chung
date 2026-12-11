@@ -158,6 +158,7 @@ label.up svg{width:26px;height:26px}
 .it .h{display:grid;grid-template-columns:minmax(0,1fr) 3.4em 7em 40px;gap:6px;margin-bottom:8px}
 .slin{text-align:center;padding:0 4px}
 .slb{font-style:normal;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}
+.slbtn{min-height:30px;padding:0 8px;background:light-dark(#fff,#2a2622);color:var(--kfm);border-color:var(--kfm);vertical-align:1px}
 .sp{font-size:17px;color:var(--kfm)}.bit .sp{min-height:34px;width:38px;margin-left:4px;vertical-align:middle;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .splitq{display:block;width:100%;min-height:36px;margin:0 0 8px;font-size:13px;border:1px dashed var(--kfm);color:var(--kfm);background:none}
 .it.un .seg{outline:1px dashed var(--brick);outline-offset:3px;border-radius:999px}
@@ -373,7 +374,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 21:25</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 21:30</p>
 </section>
 </div>
 
@@ -640,7 +641,7 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
       </tbody></table>
       <div class="qrow"><h3 class="qh">Ai chịu chi phí cho từng món?</h3>${S.editItems?'<button class="edbtn" data-lock>✓ Xong</button>':'<button data-unlock>✎ Chỉnh</button>'}</div>
       <div class="${S.editItems?'edzone':''}">${S.editItems?'<p class="edtag">✎ ĐANG CHỈNH · chạm để đổi người chịu</p>':''}
-      ${b.items.map((i,k)=>`<div class="bit${S.editItems?' editing':' locked'}"><div class="h"><span>${esc(i.name)}${i.sl||i.qty?` <i class="slb">SL ${esc(i.sl||i.qty)}</i>`:''}</span><span class="num">${fmt(i.amount)}${S.editItems?`<button class="x sp" data-splitk="${k}" aria-label="Tách món">✂</button>`:''}</span></div>${segHtml(i.owner,'data-k="'+k+'" data-o')}</div>`).join('')}</div>
+      ${b.items.map((i,k)=>`<div class="bit${S.editItems?' editing':' locked'}"><div class="h"><span>${esc(i.name)}${S.editItems?` <button class="slb slbtn" data-slk="${k}">SL ${esc(i.sl||i.qty||'?')} ✎</button>`:i.sl||i.qty?` <i class="slb">SL ${esc(i.sl||i.qty)}</i>`:''}</span><span class="num">${fmt(i.amount)}${S.editItems?`<button class="x sp" data-splitk="${k}" aria-label="Tách món">✂</button>`:''}</span></div>${segHtml(i.owner,'data-k="'+k+'" data-o')}</div>`).join('')}</div>
       <p class="hint">Nhập bởi ${b.by==='other'?N:M}</p><div class="acts">${S.who!=='other'||b.by==='other'?'<button data-edit>Sửa</button>':''}<button data-share>📣 Báo cho ${S.who==='other'?M:N}</button><button class="danger own" data-del>Xoá</button></div>`}
   if(S.view==='month'){
     $('#mName').textContent='tháng '+(+m)+'/'+y;$('#owes').textContent=fmt(t.owes);
@@ -754,6 +755,8 @@ $('#billBox').addEventListener('click',async e=>{
   const btn=e.target.closest('button'),x=S.bills.find(y=>y.id===S.cur);if(!btn||!x)return;
   try{
   if(btn.hasAttribute('data-share')){shareBill(x);return}
+  if(btn.dataset.slk!=null){const k=+btn.dataset.slk,it=x.items[k];const q=await askNum('Số lượng "'+it.name+'"','Nhập số lượng của món này (dùng để tách theo số lượng).',it.qty||parseInt(it.sl)||1,1,99,'Lưu');
+    if(q){const items=x.items.map((y,j)=>{if(j!==k)return y;const z={...y,sl:String(q)};delete z.qty;if(q>1)z.qty=q;return z});await saveBill({...x,items,updatedAt:Date.now()});log('Đặt SL "'+it.name+'" = '+q+' ('+billLab(x)+')',{bill:x.id})}return}
   if(btn.dataset.splitk!=null){const k=+btn.dataset.splitk,it=x.items[k],r=await askSplit(x.items,k,false);
     if(r){await saveBill({...x,items:r.items,updatedAt:Date.now()});status(r.msg);log('Tách "'+it.name+'": '+r.msg.replace('Đã tách thành ','')+' ('+billLab(x)+')',{bill:x.id})}return}
   if(btn.hasAttribute('data-unlock')){S.editItems=true;render();return}
