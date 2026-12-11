@@ -328,7 +328,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 #rep .bill{margin:0 0 12px}#rep .bsum{white-space:nowrap;font-weight:600}#rep .bsum em{font-style:normal;margin-left:10px;padding:2px 8px;border-radius:6px;background:#c8371e;color:#fff;font-weight:700}#rep .bt{display:flex;justify-content:space-between;font-weight:600;margin:8px 0 2px}
 #rep .tg{display:inline-block;font-size:11px;color:#fff;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:2px}
 #rep table.it{width:100%;border-collapse:collapse;font-size:14px}#rep table.it td{padding:3px 0;border-top:1px solid #ebe7e1}
-#rep table.it td.p,#rep table.it td.h{text-align:right;white-space:nowrap;width:7.5em}#rep table.it td.q{text-align:right;width:3.5em;color:#6b655d;white-space:nowrap}#rep table.it td.o{width:6.5em;padding-left:12px;color:#6b655d}
+#rep table.it td.p,#rep table.it td.h{text-align:right;white-space:nowrap;width:7.5em}#rep table.it td.p{color:#8a8378}#rep table.it td.ar{width:1.4em;text-align:center;color:#b5aea4}#rep table.it td.h{font-weight:700;color:#c8371e}#rep table.it td.q{text-align:right;width:3.5em;color:#6b655d;white-space:nowrap}#rep table.it td.o{width:6.5em;padding-left:12px;color:#6b655d}
 #rep table.it th{font-size:11px;color:#8a8378;font-weight:500;text-align:left;padding:2px 0}#rep table.it th.r{text-align:right}
 #rep .bf{display:flex;justify-content:space-between;font-size:13px;color:#6b655d;padding-top:3px}
 #rep .bf b{color:#c8371e}
@@ -434,7 +434,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:45</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:50</p>
 </section>
 </div>
 
@@ -1142,7 +1142,7 @@ function buildReport(){const[y,m]=S.month.split('-'),t=totals(),N=esc(S.names.ot
     ${t.loan?`<tr><td>Tiền ${N} mượn</td><td>${fmt(t.loan)}</td></tr>`:''}
     <tr class="k"><td>${N} trả ${M} tháng này</td><td>${fmt(t.owes)}</td></tr>
     ${S.hide?'':`<tr><td style="padding-top:8px">Tổng nợ cộng dồn đến nay</td><td style="padding-top:8px;font-weight:700">${fmt(LG.total)}</td></tr>`}
-   </table></div></div>`;
+   </table></div><p style="margin:-8px 0 14px;font-size:12px;color:#8a8378">Mỗi món: giá gốc → phần ${N} chịu</p></div>`;
   const own=o=>o==='me'?M:o==='other'?N:'Chia đôi';
   Object.keys(days).sort().forEach(d=>{const L=dLabel(d);h+=`<div class="blk day">${L.full}</div>`;
     days[d].forEach(b=>{const c=calc(b),src=srcOf(b),k=c.sub?c.net/c.sub:0;
@@ -1150,7 +1150,7 @@ function buildReport(){const[y,m]=S.month.split('-'),t=totals(),N=esc(S.names.ot
       if(b.kind==='loan'){h+=`<div class="blk bill"><div class="bt"><span>${tg}${N} mượn · ${b.method==='cash'?'tiền mặt':'chuyển khoản'}${b.note?' · '+esc(b.note):''}</span><span>${fmt(c.net)}</span></div></div>`;return}
       h+=`<div class="blk bill"><div class="bt"><span>${tg}${esc(b.store||'Hóa đơn')}</span><span class="bsum">Tổng ${fmt(c.net)}<em>${N} chịu ${fmt(c.owes)}</em></span></div>
        <table class="it">
-       ${b.items.map(i=>{const v=(+i.amount||0)*k,hv=i.owner==='other'?v:i.owner==='both'?v/2:0;return `<tr><td>${esc(i.name)}${i.sl||i.qty?` <span style="color:#8a8378">×${esc(i.sl||i.qty)}</span>`:''}</td><td class="o">${own(i.owner)}</td><td class="h">${hv?fmt(hv):'–'}</td></tr>`}).join('')}</table>
+       ${b.items.map(i=>{const v=(+i.amount||0)*k,hv=i.owner==='other'?v:i.owner==='both'?v/2:0;return `<tr><td>${esc(i.name)}${i.sl||i.qty?` <span style="color:#8a8378">×${esc(i.sl||i.qty)}</span>`:''}</td><td class="o">${own(i.owner)}</td><td class="p">${fmt(i.amount)}</td><td class="ar">→</td><td class="h">${hv?fmt(hv):'0 đ'}</td></tr>`}).join('')}</table>
        ${b.fee||b.discount?`<div class="bf"><span>${b.fee?'Phí +'+fmt(b.fee)+' ':''}${b.discount?'Giảm −'+fmt(b.discount):''} (đã chia theo tỷ lệ)</span></div>`:''}</div>`})});
   if(!bs.length)h+='<p class="blk">Tháng này chưa có hóa đơn nào.</p>';
   return h+'<div class="blk foot">Xuất từ Chi tiêu chung</div>'}
