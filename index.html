@@ -247,13 +247,13 @@ select{min-height:44px;font-size:16px;width:100%;border:1px solid var(--line);bo
 <section id="vDebt" hidden>
   <button class="back" data-back><span aria-hidden="true" style="font-size:28px;line-height:1;margin-top:-3px">‹</span> Về danh sách</button>
   <div class="card">
-    <p class="mute" style="margin:0">Tổng <span class="nOther">Đối phương</span> nợ bạn, chưa trả</p>
+    <p class="mute" style="margin:0">Tổng <span class="nOther">Đối phương</span> nợ <span class="nYou">bạn</span>, chưa trả</p>
     <div style="display:flex;align-items:center;gap:6px"><div class="big num" id="debtBig">0 đ</div><button class="eye" style="position:static" aria-label="Ẩn hoặc hiện số nợ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle class="e1" cx="12" cy="12" r="3"/><path class="e2" d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div>
     <p class="mute" id="debtLine" style="margin:0 0 14px"></p>
     <table class="bd led"><tbody id="ledger"></tbody></table>
   </div>
   <div class="card names own">
-    <h3 style="margin:0 0 4px"><span class="nOther">Đối phương</span> đã trả bạn</h3>
+    <h3 style="margin:0 0 4px"><span class="nOther">Đối phương</span> đã trả <span class="nYou">bạn</span></h3>
     <p class="hint" style="margin:0 0 6px">Số tiền này được trừ vào tổng nợ.</p>
     <div class="two"><div><label for="pD">Ngày trả</label><input id="pD" type="date"></div><div><label for="pA">Số tiền đã trả</label><input id="pA" class="amt" inputmode="decimal" placeholder="VD 5tr"></div></div>
     <button class="pri" id="pSave">Lưu khoản đã trả</button>
@@ -279,7 +279,7 @@ select{min-height:44px;font-size:16px;width:100%;border:1px solid var(--line);bo
 <section id="vMonth" hidden>
   <button class="back" data-back><span aria-hidden="true" style="font-size:28px;line-height:1;margin-top:-3px">‹</span> Về danh sách</button>
   <div class="card">
-    <p class="mute" style="margin:0"><span class="nOther">Đối phương</span> cần trả bạn · <span id="mName"></span></p>
+    <p class="mute" style="margin:0"><span class="nOther">Đối phương</span> cần trả <span class="nYou">bạn</span> · <span id="mName"></span></p>
     <div class="big num" id="owes">0 đ</div>
     <p class="mute" id="sumLine" style="margin:0"></p>
     <div class="bar" id="bar" aria-hidden="true"></div>
@@ -434,7 +434,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:35</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:40</p>
 </section>
 </div>
 
@@ -710,6 +710,7 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
   const[y,m]=S.month.split('-');$('#mLabel').textContent='Tháng '+(+m)+'/'+y;
   document.querySelectorAll('.nMe').forEach(e=>e.textContent=S.names.me);
   document.querySelectorAll('.nOther').forEach(e=>e.textContent=S.names.other);
+  document.querySelectorAll('.nYou').forEach(e=>e.textContent=S.who==='other'?S.names.me:'bạn');
   const N=esc(S.names.other),M=esc(S.names.me),t=totals(),bs=monthBills();
   $('#stripOwes').textContent=fmt(t.owes);$('#tileM').textContent='Tháng '+(+m);
   const LG=ledger(),dm=n=>S.hide?'••••••• đ':fmt(n);document.body.classList.toggle('hide',S.hide);$('#debtTot').textContent=dm(LG.total);
@@ -758,7 +759,7 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
       ${b.img?`<img class="bimg" data-img="${esc(b.img)}" alt="Ảnh hóa đơn">`:''}
       <div class="split"><div><span class="mute">${M} chịu</span><b class="num">${fmt(c.me+c.sh/2)}</b></div><div class="ot"><span>${N} chịu</span><b class="num">${fmt(c.owes)}</b></div></div>
       <table class="bd"><tbody>
-        <tr><td>Tổng hóa đơn (bạn đã trả)</td><td class="num"><b>${fmt(c.net)}</b></td></tr>
+        <tr><td>Tổng hóa đơn (${S.who==='other'?M:'bạn'} đã trả)</td><td class="num"><b>${fmt(c.net)}</b></td></tr>
         <tr><td>Món riêng của ${M}</td><td class="num">${fmt(c.me)}</td></tr>
         <tr><td>Món riêng của ${N}</td><td class="num">${fmt(c.ot)}</td></tr>
         <tr><td>Món chia đôi (mỗi người ${fmt(c.sh/2)})</td><td class="num">${fmt(c.sh)}</td></tr>
@@ -770,10 +771,10 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
       <p class="hint">Nhập bởi ${b.by==='other'?N:M}</p><div class="acts">${S.who!=='other'||b.by==='other'?'<button data-edit>Sửa</button>':''}<button class="danger own" data-del>Xoá</button></div>`}
   if(S.view==='month'){
     $('#mName').textContent='tháng '+(+m)+'/'+y;$('#owes').textContent=fmt(t.owes);
-    $('#sumLine').textContent=bs.length?bs.length+' hóa đơn, bạn đã trả tổng '+fmt(t.net)+'.':'Chưa có hóa đơn nào.';
+    $('#sumLine').textContent=bs.length?bs.length+' hóa đơn, '+(S.who==='other'?S.names.me:'bạn')+' đã trả tổng '+fmt(t.net)+'.':'Chưa có hóa đơn nào.';
     const p=v=>t.net?(v/t.net*100).toFixed(2)+'%':'0';
     $('#bar').innerHTML=`<i style="width:${p(t.me)};background:var(--ink)"></i><i style="width:${p(t.sh)};background:var(--sh)"></i><i style="width:${p(t.ot)};background:var(--brick)"></i>`;
-    $('#sumRows').innerHTML=`<tr><td>${M} chịu (riêng + ½ chia đôi)</td><td class="num">${fmt(t.me+t.sh/2)}</td></tr><tr><td>${N} chịu (riêng + ½ chia đôi)</td><td class="num">${fmt(t.ot-t.loan+t.sh/2)}</td></tr>${t.loan?`<tr><td>Tiền ${N} mượn</td><td class="num">${fmt(t.loan)}</td></tr>`:''}<tr><td><b>Làm tròn, ${N} trả bạn</b></td><td class="num"><b>${fmt(t.owes)}</b></td></tr>`;
+    $('#sumRows').innerHTML=`<tr><td>${M} chịu (riêng + ½ chia đôi)</td><td class="num">${fmt(t.me+t.sh/2)}</td></tr><tr><td>${N} chịu (riêng + ½ chia đôi)</td><td class="num">${fmt(t.ot-t.loan+t.sh/2)}</td></tr>${t.loan?`<tr><td>Tiền ${N} mượn</td><td class="num">${fmt(t.loan)}</td></tr>`:''}<tr><td><b>Làm tròn, ${N} trả ${S.who==='other'?M:'bạn'}</b></td><td class="num"><b>${fmt(t.owes)}</b></td></tr>`;
   }
 }
 function renderForm(){if(!F)return;$('#feeRow').hidden=!(F.preview||F.img||F.lockFee||money(F.fee)||money(F.discount));$('#typeA').hidden=!!(F.id||F.preview);$('#typeA').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type==='bill'));renderSrc();
