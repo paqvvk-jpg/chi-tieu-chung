@@ -375,7 +375,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 21:40</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 21:45</p>
 </section>
 </div>
 
@@ -466,7 +466,7 @@ try{S.who=localStorage.getItem('ctc-who')||''}catch(e){}
   db.collection('settlements').onSnapshot(s=>{S.settle={};s.docs.forEach(x=>S.settle[x.id]=x.data());if(S.ready)render()},fail);
   db.doc('meta/debt').onSnapshot(s=>{if(s.exists){const d=s.data();S.debt={opening:+d.opening||0,manual:{...(d.manual||{})},paid:Array.isArray(d.paid)?d.paid.map(p=>({...p})):[]}}else S.debt={opening:0,manual:{},paid:[]};if(S.ready)render()},fail);
   db.doc('meta/pin').onSnapshot(s=>{S.pin=s.exists?(s.data().hash||''):'';if(S.ready)render()},fail);
-  db.collection('log').onSnapshot(s=>{S.log=s.docs.map(x=>x.data()).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,300);if(S.ready&&S.view==='log')render()},fail);
+  db.collection('log').orderBy('at','desc').limit(150).onSnapshot(s=>{S.log=s.docs.map(x=>x.data()).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,300);if(S.ready&&S.view==='log')render()},fail);
   db.doc('meta/ai').onSnapshot(s=>{S.sharedKey=s.exists?(s.data().key||''):'';if(S.ready&&S.view==='set')render()},fail);
   db.doc('meta/names').onSnapshot(s=>{if(s.exists){S.names={...S.names,...s.data()};if(S.ready)render()}},fail);
 })();
