@@ -757,8 +757,8 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
   if(S.view==='log'){let last='';const td=today();
     const LL=S.log.filter(e=>!(S.who==='other'&&((e.ref&&e.ref.visit)||/ (mở app|đã truy cập)$/.test(e.text||''))));$('#logList').innerHTML=LL.length?LL.map(e=>{const d=new Date(e.at),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
       const hd=k!==last?`<div class="lgd">${k===td?'Hôm nay':WD[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}</div>`:'';last=k;
-      const w=isV?`<span class="who other">${esc(S.names.other)}</span>`:e.who==='me'||e.who==='other'?`<span class="who ${e.who}">${esc(e.who==='me'?S.names.me:S.names.other)}</span>`:'';
-      const isV=(e.ref&&e.ref.visit)||/ (mở app|đã truy cập)$/.test(e.text||''),txt=isV?S.names.other+' đã truy cập':e.text,r=e.ref||{},has=r.bill||r.view,gone=false;
+      const isV=(e.ref&&e.ref.visit)||/ (mở app|đã truy cập)$/.test(e.text||''),txt=isV?S.names.other+' đã truy cập':e.text;const w=isV?`<span class="who other">${esc(S.names.other)}</span>`:e.who==='me'||e.who==='other'?`<span class="who ${e.who}">${esc(e.who==='me'?S.names.me:S.names.other)}</span>`:'';
+      const r=e.ref||{},has=r.bill||r.view,gone=false;
       return hd+(has?`<button class="lg lgb" data-bill="${esc(r.bill||'')}" data-view="${esc(r.view||'')}"><time class="num">${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${w}${esc(txt)}${gone?' <i class="mute">(đã xoá)</i>':''}</span><b aria-hidden="true">›</b></button>`
         :`<div class="lg"><time class="num">${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${w}${esc(txt)}</span></div>`)}).join('')
       :'<p class="empty">Chưa có thao tác nào được ghi lại.</p>'}
