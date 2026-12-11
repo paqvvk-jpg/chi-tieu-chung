@@ -451,7 +451,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     </div>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll" disabled>Xoá mục đã chọn</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:40</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:45</p>
 </section>
 </div>
 
@@ -773,7 +773,7 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
       const r=e.ref||{},has=!isV&&(r.bill||r.view),tm=`<time class="num">${pad(d.getHours())}:${pad(d.getMinutes())}</time>`;
       return hd+(has?`<button class="lg lgb" data-bill="${esc(r.bill||'')}" data-view="${esc(r.view||'')}">${tm}<span>${w}${esc(txt)}</span><b aria-hidden="true">›</b></button>`:`<div class="lg">${tm}<span>${w}${esc(txt)}</span></div>`)}).join('')};
     const showVis=S.who!=='other'&&VIS.length;const lastV=VIS[0]?new Date(VIS[0].at):null;
-    $('#logList').innerHTML=(showVis?`<details class="visbox"${S.visOpen?' open':''}><summary><span>👁 Truy cập của ${esc(S.names.other)} <b class="num">${VIS.length}</b></span><small>${lastV?'Lần cuối '+pad(lastV.getHours())+':'+pad(lastV.getMinutes())+' '+lastV.getDate()+'/'+(lastV.getMonth()+1):''}</small></summary>${rows(VIS)}</details>`:'')
+    $('#logList').innerHTML=(showVis?`<details class="visbox"${S.visOpen?' open':''}><summary><span>Truy cập <b class="num">${VIS.length}</b></span><small>${lastV?'Lần cuối '+pad(lastV.getHours())+':'+pad(lastV.getMinutes())+' '+lastV.getDate()+'/'+(lastV.getMonth()+1):''}</small></summary>${rows(VIS)}</details>`:'')
       +`<h3 class="lgh">Nhập liệu</h3>`+(ED.length?rows(ED):'<p class="empty">Chưa có thao tác nào được ghi lại.</p>');
     const vb=$('#logList .visbox');if(vb)vb.addEventListener('toggle',()=>{S.visOpen=vb.open})}
   if(S.view==='set'){renderSetExtra();renderAI()}
