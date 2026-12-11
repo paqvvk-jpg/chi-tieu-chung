@@ -377,13 +377,15 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 .lgd{font-size:13px;color:var(--mute);font-weight:500;padding:14px 0 4px}
 .lg{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
 .lgb{grid-template-columns:3.2em minmax(0,1fr) auto;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;min-height:44px;padding:9px 0;font-size:15px;color:inherit}.lgb b{color:var(--mute);font-size:20px;align-self:center}.lgb i{font-style:normal;font-size:13px}
+.visbox{margin:12px 0 6px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--soft)}.visbox summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-weight:600}.visbox summary::-webkit-details-marker{display:none}.visbox summary::after{content:'▾';color:var(--mute);transition:transform .2s}.visbox[open] summary::after{transform:rotate(180deg)}.visbox summary small{margin-left:auto;font-weight:400;color:var(--mute);font-size:12px}.visbox summary b{display:inline-block;min-width:22px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--brick);color:#fff;font-size:12px;text-align:center}.visbox .lg{border-top-color:var(--line)}
+.lgh{font-size:15px;margin:14px 0 0;color:var(--mute)}
 .lg time{color:var(--mute);font-size:13px;padding-top:2px}
 .who{display:inline-block;font-size:12px;font-weight:500;border-radius:5px;padding:0 6px;margin-right:6px;background:var(--soft)}
 .who.other{background:var(--brick);color:#fff}.who.me{background:var(--ink);color:var(--bg)}
 </style>
 <section id="vLog" hidden>
   <button class="back" data-back><span aria-hidden="true" style="font-size:28px;line-height:1;margin-top:-3px">‹</span> Về danh sách</button>
-  <div class="card"><h2 style="font-size:22px">Lịch sử nhập liệu</h2><p class="hint" style="font-size:14px">Mọi lần thêm, sửa, xoá hóa đơn và số nợ, mới nhất ở trên.</p><div id="logList"></div></div>
+  <div class="card"><h2 style="font-size:22px">Lịch sử</h2><p class="hint" style="font-size:14px">Mọi lần thêm, sửa, xoá hóa đơn và số nợ, mới nhất ở trên.</p><div id="logList"></div></div>
 </section>
 
 <!-- SETTINGS -->
@@ -449,7 +451,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     </div>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll" disabled>Xoá mục đã chọn</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:30</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:40</p>
 </section>
 </div>
 
@@ -763,14 +765,17 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
     const dl=d=>{const[a,b,c]=d.split('-');return +c+'/'+(+b)+'/'+a};
     $('#ledger').innerHTML=[...LG.rows].reverse().map((r,i)=>r.t==='p'?`<tr class="pay${i===0?' top1':''}"><td>${N} đã trả<small>${esc(dl(r.date))}</small></td><td class="num">−${fmt(r.amt)}</td><td class="num">${dm(r.run)}</td></tr>`
       :`<tr${i===0?' class="top1"':''}><td>${ml(r.m)}<small>${r.cur?'đang tính, còn cộng thêm':r.isM?'nhập tay':'từ hóa đơn'}</small></td><td class="num">+${fmt(r.amt)}</td><td class="num">${dm(r.run)}</td></tr>`).join('')+(LG.opening?`<tr><td>Nợ từ trước</td><td></td><td class="num">${dm(LG.opening)}</td></tr>`:'')}
-  if(S.view==='log'){let last='';const td=today();
-    const LL=S.log.filter(e=>!/bắt đầu dùng trên máy này/.test(e.text||'')&&!(S.who==='other'&&((e.ref&&e.ref.visit)||/ (mở app|đã truy cập)$/.test(e.text||''))));$('#logList').innerHTML=LL.length?LL.map(e=>{const d=new Date(e.at),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  if(S.view==='log'){const td=today(),isVis=e=>(e.ref&&e.ref.visit)||/ (mở app|đã truy cập)$/.test(e.text||'');
+    const ALL=S.log.filter(e=>!/bắt đầu dùng trên máy này/.test(e.text||'')),VIS=ALL.filter(isVis),ED=ALL.filter(e=>!isVis(e));
+    const rows=list=>{let last='';return list.map(e=>{const d=new Date(e.at),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
       const hd=k!==last?`<div class="lgd">${k===td?'Hôm nay':WD[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}</div>`:'';last=k;
-      const isV=(e.ref&&e.ref.visit)||/ (mở app|đã truy cập)$/.test(e.text||''),txt=isV?S.names.other+' đã truy cập':e.text;const w=isV?`<span class="who other">${esc(S.names.other)}</span>`:e.who==='me'||e.who==='other'?`<span class="who ${e.who}">${esc(e.who==='me'?S.names.me:S.names.other)}</span>`:'';
-      const r=e.ref||{},has=r.bill||r.view,gone=false;
-      return hd+(has?`<button class="lg lgb" data-bill="${esc(r.bill||'')}" data-view="${esc(r.view||'')}"><time class="num">${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${w}${esc(txt)}${gone?' <i class="mute">(đã xoá)</i>':''}</span><b aria-hidden="true">›</b></button>`
-        :`<div class="lg"><time class="num">${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${w}${esc(txt)}</span></div>`)}).join('')
-      :'<p class="empty">Chưa có thao tác nào được ghi lại.</p>'}
+      const isV=isVis(e),txt=isV?S.names.other+' đã truy cập':e.text,w=isV?`<span class="who other">${esc(S.names.other)}</span>`:e.who==='me'||e.who==='other'?`<span class="who ${e.who}">${esc(e.who==='me'?S.names.me:S.names.other)}</span>`:'';
+      const r=e.ref||{},has=!isV&&(r.bill||r.view),tm=`<time class="num">${pad(d.getHours())}:${pad(d.getMinutes())}</time>`;
+      return hd+(has?`<button class="lg lgb" data-bill="${esc(r.bill||'')}" data-view="${esc(r.view||'')}">${tm}<span>${w}${esc(txt)}</span><b aria-hidden="true">›</b></button>`:`<div class="lg">${tm}<span>${w}${esc(txt)}</span></div>`)}).join('')};
+    const showVis=S.who!=='other'&&VIS.length;const lastV=VIS[0]?new Date(VIS[0].at):null;
+    $('#logList').innerHTML=(showVis?`<details class="visbox"${S.visOpen?' open':''}><summary><span>👁 Truy cập của ${esc(S.names.other)} <b class="num">${VIS.length}</b></span><small>${lastV?'Lần cuối '+pad(lastV.getHours())+':'+pad(lastV.getMinutes())+' '+lastV.getDate()+'/'+(lastV.getMonth()+1):''}</small></summary>${rows(VIS)}</details>`:'')
+      +`<h3 class="lgh">Nhập liệu</h3>`+(ED.length?rows(ED):'<p class="empty">Chưa có thao tác nào được ghi lại.</p>');
+    const vb=$('#logList .visbox');if(vb)vb.addEventListener('toggle',()=>{S.visOpen=vb.open})}
   if(S.view==='set'){renderSetExtra();renderAI()}
   if(S.view==='set'){const ml=k=>{const[yy,mm]=k.split('-');return 'Tháng '+(+mm)+'/'+yy};const o=[];
     Object.keys(S.debt.manual||{}).sort().reverse().forEach(k=>o.push(['m:'+k,ml(k)+' · nợ +'+fmt(S.debt.manual[k])]));
