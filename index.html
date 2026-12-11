@@ -156,6 +156,8 @@ label.up svg{width:26px;height:26px}
 .modes button{font-size:14px;min-height:38px;padding:0 12px}
 .it{padding:12px 0;border-bottom:1px solid var(--line)}
 .it .h{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 40px;gap:8px;margin-bottom:8px}
+.sp{font-size:17px;color:var(--kfm)}.bit .sp{min-height:34px;width:38px;margin-left:4px;vertical-align:middle;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.splitq{display:block;width:100%;min-height:36px;margin:0 0 8px;font-size:13px;border:1px dashed var(--kfm);color:var(--kfm);background:none}
 .it.un .seg{outline:1px dashed var(--brick);outline-offset:3px;border-radius:999px}
 .x{padding:0;font-size:20px;color:var(--mute);min-height:40px}
 .amt{text-align:right}
@@ -369,7 +371,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 21:05</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 21:15</p>
 </section>
 </div>
 
@@ -381,6 +383,12 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 <div class="dlg" id="whoDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wT"><div class="card">
   <h3 id="wT">Bạn là ai?</h3><p class="mute" style="margin:0 0 6px">Chọn một lần, máy này sẽ nhớ.</p>
   <div class="acts" style="flex-direction:column"><button class="pri" id="wMe" style="min-height:54px;font-size:17px"></button><button id="wOt" style="min-height:54px;font-size:17px"></button></div>
+</div></div>
+<div class="dlg" id="numDlg" hidden role="dialog" aria-modal="true" aria-labelledby="nT"><div class="card">
+  <h3 id="nT"></h3><p id="nMsg" class="mute" style="margin:0"></p>
+  <input id="nIn" class="pin" type="number" inputmode="numeric" min="2" max="20" aria-label="Số phần">
+  <p class="note" id="nErr"></p>
+  <div class="acts"><button class="pri" id="nOk">Tách</button><button id="nNo">Huỷ</button></div>
 </div></div>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dT"><div class="card">
   <h3 id="dT"></h3><p id="dMsg" class="mute" style="margin:0"></p>
@@ -488,11 +496,11 @@ async function aiJson(prompt,blob){const key=aiKey();if(!key)throw{code:'nokey'}
   throw last||{code:'model'}}
 const LINE_PROMPT=`Đọc ảnh hóa đơn mua hàng ở Việt Nam. Trả lời CHỈ bằng các dòng chữ thuần, không markdown, không giải thích, theo đúng thứ tự:
 CUAHANG|<tên cửa hàng>|<ngày mua dạng YYYY-MM-DD, để trống nếu không thấy>
-MON|<tên món>|<thành tiền>
-MON|<tên món>|<thành tiền>
+MON|<tên món>|<số lượng>|<thành tiền>
+MON|<tên món>|<số lượng>|<thành tiền>
 (mỗi món một dòng, không bỏ sót món nào)
 TONG|<phí cộng thêm>|<giảm giá tổng>|<tổng khách phải trả>
-Quy tắc: số tiền là số nguyên VND không dấu chấm (32000). Thành tiền là số ở cột thành tiền (đã nhân số lượng, đã trừ khuyến mãi của món). Món giá 0 (quà tặng, phí giao hàng 0đ) thì bỏ qua. Điểm sử dụng, voucher, chiết khấu tổng tính vào giảm giá tổng. Phí cộng thêm là VAT hoặc phí dịch vụ tính thêm ngoài giá món, nếu giá đã gồm VAT thì để 0. Tên món viết lại tiếng Việt có dấu, ngắn gọn, bỏ mã hàng.
+Quy tắc: số lượng là cột SL (ví dụ 2, hoặc 0,534 nếu cân ký). Số tiền là số nguyên VND không dấu chấm (32000). Thành tiền là số ở cột thành tiền (đã nhân số lượng, đã trừ khuyến mãi của món). Món giá 0 (quà tặng, phí giao hàng 0đ) thì bỏ qua. Điểm sử dụng, voucher, chiết khấu tổng tính vào giảm giá tổng. Phí cộng thêm là VAT hoặc phí dịch vụ tính thêm ngoài giá món, nếu giá đã gồm VAT thì để 0. Tên món viết lại tiếng Việt có dấu, ngắn gọn, bỏ mã hàng.
 Nếu ảnh không phải hóa đơn: LOI|<lý do ngắn>`;
 async function aiStream(prompt,blob,onLine){const key=aiKey();if(!key)throw{code:'nokey'};const data=await b64(blob);let last=null,start=0;
   try{start=Math.max(0,Math.min(MODELS.length-1,+localStorage.getItem('ctc-model')||0))}catch(e){}
@@ -550,7 +558,7 @@ async function onFile(file){
   let err='',tot=null;
   try{const res=await aiStream(LINE_PROMPT,F.blob,ln=>{if(!F)return;const p=ln.replace(/^[-*\s`]+/,'').split('|').map(x=>x.trim()),t=(p[0]||'').toUpperCase(),num=x=>Math.round(+String(x||'').replace(/[^\d.-]/g,'').replace(/\.(?=\d{3}\b)/g,'')||0);
       if(t==='CUAHANG'){F.store=(p[1]||'').slice(0,60);F.src=detect(F.store);if(/^\d{4}-\d{2}-\d{2}$/.test(p[2]||'')&&p[2]<=today())F.date=p[2];$('#fStore').value=F.store;$('#fDate').value=F.date;renderSrc()}
-      else if(t==='MON'&&p[1]){const a=num(p[2]);if(a>0){F.items.push({name:p[1].slice(0,80),amount:vn(a),owner:'both',ai:true});renderForm()}}
+      else if(t==='MON'&&p[1]){const four=p.length>=4,a=num(four?p[3]:p[2]),q=four?parseFloat(String(p[2]).replace(',','.')):1;if(a>0){F.items.push({name:p[1].slice(0,80),amount:vn(a),owner:'both',ai:true,...(Number.isInteger(q)&&q>1&&q<=50?{qty:q}:{})});renderForm()}}
       else if(t==='TONG'){tot={fee:num(p[1]),disc:num(p[2]),total:num(p[3])}}
       else if(t==='LOI')err=p.slice(1).join(' ')});
     if(!F)return;
@@ -630,7 +638,7 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
       </tbody></table>
       <div class="qrow"><h3 class="qh">Ai chịu chi phí cho từng món?</h3>${S.editItems?'<button class="edbtn" data-lock>✓ Xong</button>':'<button data-unlock>✎ Chỉnh</button>'}</div>
       <div class="${S.editItems?'edzone':''}">${S.editItems?'<p class="edtag">✎ ĐANG CHỈNH · chạm để đổi người chịu</p>':''}
-      ${b.items.map((i,k)=>`<div class="bit${S.editItems?' editing':' locked'}"><div class="h"><span>${esc(i.name)}</span><span class="num">${fmt(i.amount)}</span></div>${segHtml(i.owner,'data-k="'+k+'" data-o')}</div>`).join('')}</div>
+      ${b.items.map((i,k)=>`<div class="bit${S.editItems?' editing':' locked'}"><div class="h"><span>${esc(i.name)}${i.qty?` <i class="mute" style="font-style:normal;font-size:13px">×${i.qty}</i>`:''}</span><span class="num">${fmt(i.amount)}${S.editItems?`<button class="x sp" data-splitk="${k}" aria-label="Tách món">✂</button>`:''}</span></div>${segHtml(i.owner,'data-k="'+k+'" data-o')}</div>`).join('')}</div>
       <p class="hint">Nhập bởi ${b.by==='other'?N:M}</p><div class="acts">${S.who!=='other'||b.by==='other'?'<button data-edit>Sửa</button>':''}<button data-share>📣 Báo cho ${S.who==='other'?M:N}</button><button class="danger own" data-del>Xoá</button></div>`}
   if(S.view==='month'){
     $('#mName').textContent='tháng '+(+m)+'/'+y;$('#owes').textContent=fmt(t.owes);
@@ -643,7 +651,7 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
 function renderForm(){if(!F)return;$('#feeRow').hidden=!(F.preview||F.img||F.lockFee||money(F.fee)||money(F.discount));$('#typeA').hidden=!!(F.id||F.preview);$('#typeA').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type==='bill'));renderSrc();
   $('#fDate').value=F.date;$('#fStore').value=F.store;$('#fFee').value=F.fee;$('#fDisc').value=F.discount;$('#fFee').readOnly=$('#fDisc').readOnly=!!F.lockFee;$('#aiNote').hidden=!F.items.some(i=>i.ai);
   const sc=$('#scan');sc.hidden=!(F.preview||F.img);if(!sc.hidden){$('#prev').src=F.preview||'';if(!F.preview)loadImg(F.img).then(u=>{if(u)$('#prev').src=u});$('#scanMsg').textContent=F.scanMsg||'';$('#scanMsg').className=F.scanning?'pulse':''}
-  $('#items').innerHTML=F.items.map((i,k)=>`<div class="it${i.owner?'':' un'}" data-i="${k}"><div class="h"><input data-f="name" placeholder="Món ${k+1}" value="${esc(i.name)}" aria-label="Tên món ${k+1}">${i.ai?`<span class="lock num" title="Giá đọc từ hóa đơn">${esc(i.amount)} đ</span><span></span>`:`<input data-f="amount" class="amt" inputmode="decimal" placeholder="Giá" value="${esc(i.amount)}" aria-label="Giá món ${k+1}"><button class="x" data-rm="${k}" aria-label="Bỏ món ${k+1}"${F.items.length<2?' disabled':''}>×</button>`}</div>${segHtml(i.owner,'data-own')}</div>`).join('');
+  $('#items').innerHTML=F.items.map((i,k)=>`<div class="it${i.owner?'':' un'}" data-i="${k}"><div class="h"><input data-f="name" placeholder="Món ${k+1}" value="${esc(i.name)}" aria-label="Tên món ${k+1}">${i.ai?`<span class="lock num" title="Giá đọc từ hóa đơn">${esc(i.amount)} đ</span><button class="x sp" data-split="${k}" aria-label="Tách món ${k+1}">✂</button>`:`<input data-f="amount" class="amt" inputmode="decimal" placeholder="Giá" value="${esc(i.amount)}" aria-label="Giá món ${k+1}"><button class="x" data-rm="${k}" aria-label="Bỏ món ${k+1}"${F.items.length<2?' disabled':''}>×</button>`}</div>${i.qty?`<button class="splitq" data-split="${k}">✂ SL ${i.qty} · tách để chia cho từng người</button>`:''}${segHtml(i.owner,'data-own')}</div>`).join('');
   $('#formH').textContent=F.id?'Sửa hóa đơn':'Hóa đơn mới';fTot()}
 function fTot(){if(!F)return;const c=calc({fee:money(F.fee),discount:money(F.discount),items:F.items.map(i=>({amount:money(i.amount),owner:i.owner}))});
   const N=esc(S.names.other),M=esc(S.names.me),nu=F.items.filter(i=>!i.owner&&money(i.amount)).length,off=Math.abs(F.aiTotal-c.net)>=1000;
@@ -723,6 +731,7 @@ $('#cancel').onclick=()=>{const back=F&&F.id;if(F&&F.preview)URL.revokeObjectURL
 $('#items').addEventListener('input',e=>{const r=e.target.closest('.it'),f=e.target.dataset.f;if(r&&f){F.items[r.dataset.i][f]=e.target.value;fTot()}});
 $('#items').addEventListener('change',e=>{if(e.target.dataset.f==='amount'){const v=money(e.target.value);if(v){e.target.value=vn(v);F.items[e.target.closest('.it').dataset.i].amount=e.target.value}}});
 $('#items').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.closest('.it').dataset.i;
+  if(b.dataset.split!=null){const it=F.items[k];askNum('Tách "'+it.name+'"','Chia đều '+money(it.amount).toLocaleString('vi-VN')+' đ thành mấy phần? Sau đó chọn người chịu cho từng phần.',it.qty||2).then(n=>{if(n&&F){F.items=splitAt(F.items,k,n,true);renderForm()}});return}
   if(b.dataset.own){F.items[k].owner=b.dataset.own;renderForm()}else if(b.dataset.rm!=null){F.items.splice(k,1);renderForm()}});
 $('#addIt').onclick=()=>{F.items.push({name:'',amount:'',owner:''});renderForm();document.querySelector('.it:last-child input').focus()};
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{F.items.forEach(i=>i.owner=b.dataset.mode);renderForm()});
@@ -743,6 +752,8 @@ $('#billBox').addEventListener('click',async e=>{
   const btn=e.target.closest('button'),x=S.bills.find(y=>y.id===S.cur);if(!btn||!x)return;
   try{
   if(btn.hasAttribute('data-share')){shareBill(x);return}
+  if(btn.dataset.splitk!=null){const k=+btn.dataset.splitk,it=x.items[k];const n=await askNum('Tách "'+it.name+'"','Chia đều '+fmt(it.amount)+' thành mấy phần? Sau đó chọn người chịu cho từng phần.',it.qty||2);
+    if(n){await saveBill({...x,items:splitAt(x.items,k,n,false),updatedAt:Date.now()});status('Đã tách thành '+n+' phần.');log('Tách "'+it.name+'" thành '+n+' phần ('+billLab(x)+')',{bill:x.id})}return}
   if(btn.hasAttribute('data-unlock')){S.editItems=true;render();return}
   if(btn.hasAttribute('data-lock')){S.editItems=false;render();return}
   if(btn.dataset.o){if(!S.editItems)return;const k=+btn.dataset.k;if(x.items[k].owner===btn.dataset.o)return;
@@ -822,6 +833,13 @@ async function shareBill(x){const c=calc(x),me=S.who==='other'?S.names.other:S.n
   const txt=me+' vừa cập nhật '+(x.kind==='loan'?'khoản mượn':x.kind==='rent'?'tiền trọ':'hóa đơn')+': '+(x.store||'Hóa đơn')+' '+dd+' · tổng '+fmt(c.net)+', phần '+S.names.other+' '+fmt(c.owes)+'.\nXem và chọn món: '+location.origin+location.pathname;
   try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt);status('Đã sao chép tin nhắn, dán vào Zalo để gửi.')}catch(e){status(txt)}}
+function askNum(title,msg,def){return new Promise(res=>{const d=$('#numDlg'),i=$('#nIn');$('#nT').textContent=title;$('#nMsg').textContent=msg;$('#nErr').textContent='';i.value=def||2;d.hidden=false;setTimeout(()=>{i.focus();i.select()},50);
+  const end=v=>{d.hidden=true;$('#nOk').onclick=$('#nNo').onclick=i.onkeydown=null;res(v)};
+  const ok=()=>{const v=parseInt(i.value,10);if(!(v>=2&&v<=20)){$('#nErr').textContent='Nhập số từ 2 đến 20.';return}end(v)};
+  $('#nOk').onclick=ok;$('#nNo').onclick=()=>end(null);i.onkeydown=e=>{if(e.key==='Enter')ok();if(e.key==='Escape')end(null)}})}
+function splitAt(items,k,n,asText){const it=items[k],tot=money(it.amount),base=Math.floor(tot/n/100)*100,parts=[];
+  for(let j=0;j<n;j++){const a=j===n-1?tot-base*(n-1):base;const x={...it,name:it.name.replace(/\s*\(\d+\/\d+\)$/,'')+' ('+(j+1)+'/'+n+')',amount:asText?vn(a):a};delete x.qty;parts.push(x)}
+  return[...items.slice(0,k),...parts,...items.slice(k+1)]}
 $('#saveNames').onclick=async()=>{const n={me:$('#nMe').value.trim()||'Tôi',other:$('#nOt').value.trim()||'Đối phương'};try{await setNames(n);S.names=n;render();status('Đã lưu tên.');log('Đổi tên thành '+n.me+' và '+n.other,{view:'set'})}catch(e){status('Không lưu được tên.')}};
 $('#namesBox').addEventListener('toggle',()=>{$('#nMe').value=S.names.me;$('#nOt').value=S.names.other});
 /* ---------- export ---------- */
