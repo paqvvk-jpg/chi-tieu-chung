@@ -325,9 +325,10 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <h3 style="margin:0 0 6px">API key Gemini (AI đọc hóa đơn)</h3>
     <p class="hint" id="keyInfo" style="font-size:14px"></p>
     <input id="keyIn" type="password" autocomplete="off" placeholder="Dán key AIza… vào đây" style="margin-top:8px">
-    <div class="acts" style="margin-top:10px"><button class="pri" id="keySave">Lưu key</button><button id="keyDel">Xoá key</button></div>
+    <div class="acts" style="margin-top:10px"><button class="pri own" id="keyShare">Lưu key dùng chung</button><button id="keySave">Chỉ lưu trên máy này</button></div>
+    <div class="acts own" style="margin-top:8px"><button id="keyDel">Xoá key</button></div>
     <p id="keyMsg" style="margin:8px 0 0;font-weight:600"></p>
-    <p class="hint">Key chỉ lưu trên trình duyệt của máy này, không gửi lên dữ liệu chung.</p>
+    <p class="hint">"Lưu key dùng chung": mọi máy mở web đều dùng được, không phải dán lại. "Chỉ lưu trên máy này": key chỉ nằm trong trình duyệt của máy đang dùng.</p>
   </div>
   <details class="names card own" id="namesBox">
     <summary>Tên hai người</summary>
@@ -433,6 +434,7 @@ try{S.who=localStorage.getItem('ctc-who')||''}catch(e){}
   db.doc('meta/debt').onSnapshot(s=>{if(s.exists){const d=s.data();S.debt={opening:+d.opening||0,manual:{...(d.manual||{})},paid:Array.isArray(d.paid)?d.paid.map(p=>({...p})):[]}}else S.debt={opening:0,manual:{},paid:[]};if(S.ready)render()},fail);
   db.doc('meta/pin').onSnapshot(s=>{S.pin=s.exists?(s.data().hash||''):'';if(S.ready)render()},fail);
   db.collection('log').onSnapshot(s=>{S.log=s.docs.map(x=>x.data()).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,300);if(S.ready&&S.view==='log')render()},fail);
+  db.doc('meta/ai').onSnapshot(s=>{S.sharedKey=s.exists?(s.data().key||''):'';if(S.ready&&S.view==='set')render()},fail);
   db.doc('meta/names').onSnapshot(s=>{if(s.exists){S.names={...S.names,...s.data()};if(S.ready)render()}},fail);
 })();
 /* ---------- images kept in meta/img_* ---------- */
@@ -443,7 +445,8 @@ async function saveImg(blob){try{const bm=await createImageBitmap(blob);let w=bm
 async function loadImg(id){if(!id||!db||!/^img_/.test(id))return null;if(IMG[id])return IMG[id];try{const s=await db.doc('meta/'+id).get();IMG[id]=s.exists?s.data().data:null}catch(e){IMG[id]=null}return IMG[id]}
 function hydrate(){document.querySelectorAll('img[data-img]').forEach(async el=>{const u=await loadImg(el.dataset.img);if(u)el.src=u;else el.remove()})}
 /* ---------- Gemini ---------- */
-const aiKey=()=>{try{return localStorage.getItem('ctc-gemini')||''}catch(e){return ''}};
+const localKey=()=>{try{return localStorage.getItem('ctc-gemini')||''}catch(e){return ''}};
+const aiKey=()=>localKey()||S.sharedKey||'';
 const b64=blob=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.onerror=j;f.readAsDataURL(blob)});
 async function aiJson(prompt,blob){const key=aiKey();if(!key)throw{code:'nokey'};const data=await b64(blob);let last=null;
   for(const m of ['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash']){
@@ -724,11 +727,13 @@ $('#wMe').onclick=async()=>{$('#whoDlg').hidden=true;if(S.pin&&!await needPin('X
 $('#whoSwitch').onclick=askWho;
 function renderSetExtra(){$('#whoNow').textContent=S.who==='other'?S.names.other:S.who==='me'?S.names.me:'Chưa chọn';
   $('#whoHint').textContent=S.who==='other'?'Chế độ của '+S.names.other+': thêm hóa đơn, chọn món của mình, xem tổng nợ. Không xoá được hóa đơn.':'Đầy đủ quyền: thêm hóa đơn, tiền mượn, tiền trọ, cài đặt.';
-  $('#keyInfo').textContent=aiKey()?'Đã có key trên máy này ✓':'Chưa có key. Lấy miễn phí ở aistudio.google.com → Get API key.'}
+  $('#keyInfo').textContent=S.sharedKey?'Đang dùng key chung cho mọi máy ✓ (cả máy '+S.names.other+')':localKey()?'Đã có key trên máy này ✓ (chưa dùng chung)':'Chưa có key. Lấy miễn phí ở aistudio.google.com → Get API key.'}
 const keyMsg=(t,bad)=>{const m=$('#keyMsg');m.textContent=t;m.style.color=bad?'var(--brick)':'var(--bhx)'};
 $('#keySave').onclick=()=>{const k=$('#keyIn').value.replace(/\s+/g,'');if(k.length<20){keyMsg(k?'Key quá ngắn, có thể bạn chưa copy đủ. Copy lại toàn bộ key nhé.':'Ô đang trống. Nhấn giữ vào ô và chọn Dán.',true);return}
   try{localStorage.setItem('ctc-gemini',k)}catch(e){keyMsg('Trình duyệt không cho lưu. Thử tắt chế độ ẩn danh.',true);return}$('#keyIn').value='';keyMsg('Đã lưu key ✓ Giờ bạn có thể chụp hóa đơn để AI đọc.');renderSetExtra()};
-$('#keyDel').onclick=()=>{try{localStorage.removeItem('ctc-gemini')}catch(e){}keyMsg('Đã xoá key.');renderSetExtra()};
+$('#keyShare').onclick=async()=>{const k=$('#keyIn').value.replace(/\s+/g,'')||localKey();if(k.length<20){keyMsg('Dán key vào ô trước rồi bấm nút này.',true);return}
+  try{await db.doc('meta/ai').set({key:k});S.sharedKey=k;$('#keyIn').value='';keyMsg('Đã lưu key dùng chung ✓ Mọi máy đều dùng được AI.');log('Lưu key AI dùng chung');renderSetExtra()}catch(e){keyMsg('Không lưu được: '+(e&&e.message||e),true)}};
+$('#keyDel').onclick=async()=>{try{localStorage.removeItem('ctc-gemini')}catch(e){}try{if(S.sharedKey){await db.doc('meta/ai').delete();S.sharedKey='';log('Xoá key AI dùng chung')}}catch(e){}keyMsg('Đã xoá key.');renderSetExtra()};
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   let d;try{d=JSON.parse(await f.text())}catch(er){status('File không đọc được.');return}
   if(!d||!Array.isArray(d.bills)){status('File không đúng định dạng dữ liệu.');return}
