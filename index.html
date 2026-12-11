@@ -384,6 +384,12 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 <section id="vSet" hidden>
   <button class="back" data-back><span aria-hidden="true" style="font-size:28px;line-height:1;margin-top:-3px">‹</span> Về danh sách</button>
   <div class="card names">
+    <h3 style="margin:0 0 6px">Bạn đang dùng với tư cách</h3>
+    <p style="margin:0;font-size:18px;font-weight:700" id="whoNow"></p>
+    <p class="hint" id="whoHint" style="font-size:14px"></p>
+    <div class="acts" style="margin-top:10px"><button id="whoSwitch">Đổi người dùng</button></div>
+  </div>
+  <div class="card names">
     <h3 style="margin:0 0 6px">Nền sáng / tối</h3>
     <p class="hint" style="font-size:14px;margin:0 0 8px">"Theo máy" sẽ đổi theo cài đặt sáng/tối của điện thoại hoặc máy tính. Chỉ áp dụng trên máy này.</p>
     <div class="seg" id="themeSeg" role="group" aria-label="Nền sáng hoặc tối"><button data-theme-v="auto">Theo máy</button><button data-theme-v="light">Sáng</button><button data-theme-v="dark">Tối</button></div>
@@ -392,12 +398,6 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <h3 style="margin:0 0 6px">Giao diện theo mùa</h3>
     <p class="hint" style="font-size:14px;margin:0 0 8px">Thêm hoa lá, tuyết rơi và đồ trang trí nhẹ nhàng. Chỉ áp dụng trên máy này.</p>
     <div class="seg" id="seasonSeg" role="group" aria-label="Giao diện theo mùa" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-season="auto">Tự động</button><button data-season="spring">Xuân</button><button data-season="summer">Hạ</button><button data-season="autumn">Thu</button><button data-season="winter">Đông · Noel</button><button data-season="off">Tắt</button></div>
-  </div>
-  <div class="card names">
-    <h3 style="margin:0 0 6px">Bạn đang dùng với tư cách</h3>
-    <p style="margin:0;font-size:18px;font-weight:700" id="whoNow"></p>
-    <p class="hint" id="whoHint" style="font-size:14px"></p>
-    <div class="acts" style="margin-top:10px"><button id="whoSwitch">Đổi người dùng</button></div>
   </div>
   <div class="card names">
     <h3 style="margin:0 0 6px">API key Gemini (AI đọc hóa đơn)</h3>
@@ -434,7 +434,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:25</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:30</p>
 </section>
 </div>
 
