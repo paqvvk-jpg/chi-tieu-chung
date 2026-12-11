@@ -338,7 +338,8 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
   <h3 id="expT" style="margin:0 0 8px">Tổng kết tháng</h3>
   <div class="expv"><img id="expImg" alt="Bản tổng kết tháng"></div>
   <p class="hint" id="expMsg"></p>
-  <div class="acts"><button class="pri" id="expPng">Tải ảnh PNG</button><button class="pri" id="expPdf">Tải PDF</button><button id="expClose">Đóng</button></div>
+  <div class="acts"><button id="viewPng">Xem ảnh ↗</button><button id="viewPdf">Xem PDF ↗</button></div>
+  <div class="acts" style="margin-top:8px"><button class="pri" id="expPng">Tải ảnh PNG</button><button class="pri" id="expPdf">Tải PDF</button><button id="expClose">Đóng</button></div>
 </div></div>
 <div id="rep" aria-hidden="true"></div>
 
@@ -434,7 +435,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 00:50</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 01:00</p>
 </section>
 </div>
 
@@ -1172,13 +1173,21 @@ const fname=ext=>{const[y,m]=S.month.split('-');return 'Tong ket chi tieu thang 
 async function saveFile(blob,name){const mobile=matchMedia('(pointer:coarse)').matches&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);try{const f=new File([blob],name,{type:blob.type});if(mobile&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});$('#expMsg').textContent='Đã mở chia sẻ: '+name;return}}catch(e){if(e&&e.name==='AbortError')return}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('#expMsg').textContent='Đã tải: '+name}
 $('#expPng').onclick=async()=>{if(!EXP)return;const blob=await new Promise(r=>EXP.cv.toBlob(r,'image/png'));saveFile(blob,fname('png'))};
-$('#expPdf').onclick=async()=>{if(!EXP)return;$('#expMsg').textContent='Đang tạo PDF…';
-  try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
-    const{cv,cuts}=EXP,doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}),pw=210,ph=297,mg=8,iw=pw-mg*2,pageH=Math.floor(cv.width*(ph-mg*2)/iw);
-    let y=0,first=true;while(y<cv.height-2){let end=Math.min(cv.height,y+pageH);if(end<cv.height){const c=cuts.filter(v=>v>y+40&&v<=end);if(c.length)end=Math.floor(c[c.length-1])}
-      const pc=document.createElement('canvas');pc.width=cv.width;pc.height=end-y;const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pc.width,pc.height);g.drawImage(cv,0,y,cv.width,end-y,0,0,cv.width,end-y);
-      if(!first)doc.addPage();first=false;doc.addImage(pc.toDataURL('image/jpeg',.92),'JPEG',mg,mg,iw,(end-y)*iw/cv.width);y=end}
-    saveFile(doc.output('blob'),fname('pdf'))}catch(e){$('#expMsg').textContent='Không tạo được PDF: '+(e&&e.message||e)}};
+function pdfPages(){const{cv,cuts}=EXP,iw=194,pageH=Math.floor(cv.width*281/iw),out=[];let y=0;
+  while(y<cv.height-2){let end=Math.min(cv.height,y+pageH);if(end<cv.height){const c=cuts.filter(v=>v>y+40&&v<=end);if(c.length)end=Math.floor(c[c.length-1])}
+    const pc=document.createElement('canvas');pc.width=cv.width;pc.height=end-y;const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pc.width,pc.height);g.drawImage(cv,0,y,cv.width,end-y,0,0,cv.width,end-y);
+    out.push({url:pc.toDataURL('image/jpeg',.92),h:(end-y)*iw/cv.width});y=end}return out}
+async function buildPdf(){await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});pdfPages().forEach((p,i)=>{if(i)doc.addPage();doc.addImage(p.url,'JPEG',8,8,194,p.h)});return doc.output('blob')}
+$('#expPdf').onclick=async()=>{if(!EXP)return;$('#expMsg').textContent='Đang tạo PDF…';try{saveFile(await buildPdf(),fname('pdf'))}catch(e){$('#expMsg').textContent='Không tạo được PDF: '+(e&&e.message||e)}};
+const viewerHtml=(title,body)=>`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{margin:0;background:#3a3836;font:14px system-ui;color:#eee}header{position:sticky;top:0;padding:10px 14px;background:#1d1b19;font-weight:600}main{padding:14px;display:flex;flex-direction:column;align-items:center;gap:14px}img{display:block;width:100%;max-width:820px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4)}small{color:#aaa}</style></head><body><header>${title}</header><main>${body}</main></body></html>`;
+function openTab(){const w=window.open('','_blank');if(w){w.document.write(viewerHtml('Đang tạo…','<p>Đang tạo bản tổng kết…</p>'));w.document.close()}else $('#expMsg').textContent='Trình duyệt chặn mở tab mới. Hãy cho phép cửa sổ bật lên rồi thử lại.';return w}
+$('#viewPng').onclick=()=>{if(!EXP)return;const w=openTab();if(!w)return;EXP.cv.toBlob(b=>{w.location.href=URL.createObjectURL(b)},'image/png')};
+$('#viewPdf').onclick=async()=>{if(!EXP)return;const w=openTab();if(!w)return;const t=$('#expT').textContent;
+  try{const desk=!(matchMedia('(pointer:coarse)').matches&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+    if(desk){w.location.href=URL.createObjectURL(await buildPdf())}
+    else{const ps=pdfPages();w.document.open();w.document.write(viewerHtml(t+' · '+ps.length+' trang',ps.map((p,i)=>`<img src="${p.url}" alt="Trang ${i+1}"><small>Trang ${i+1}/${ps.length}</small>`).join('')));w.document.close()}}
+  catch(e){w.close();$('#expMsg').textContent='Không mở được PDF: '+(e&&e.message||e)}};
 $('#copySum').onclick=async()=>{const t=totals(),[y,m]=S.month.split('-'),N=S.names.other;
   const txt=`Chi tiêu tháng ${+m}/${y}\nTổng đã trả: ${fmt(t.net)}\n${S.names.me} chịu: ${fmt(t.me+t.sh/2)}\n${N} chịu: ${fmt(t.ot+t.sh/2)}\n${N} cần trả: ${fmt(t.owes)}`;
   try{await navigator.clipboard.writeText(txt);status('Đã sao chép tổng kết.')}catch(e){status('Không sao chép được trên thiết bị này.')}};
