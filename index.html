@@ -92,6 +92,8 @@ label.up svg{width:26px;height:26px}
 .seg button.nuoc[aria-pressed=true]{background:var(--wat);color:#fff}.seg button.cgv[aria-pressed=true]{background:var(--cgv);color:#fff}
 .tag{display:inline-block;font-size:12px;font-weight:500;border-radius:5px;padding:0 6px;margin-right:6px;color:#fff;vertical-align:1px}
 .tag.bhx{background:var(--bhx)}.tag.shopee{background:var(--shp)}
+.newbar{display:block;width:100%;margin:0 0 10px;min-height:46px;border-radius:12px;border:0;background:var(--kfm);color:#fff;font-weight:600;font-size:15px;text-align:left;padding:8px 14px}
+.newtag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-right:6px;background:var(--kfm);color:#fff;vertical-align:1px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px}
 .chips button{flex:none;min-height:38px;border-radius:999px;font-size:14px;padding:0 14px;display:flex;align-items:center;gap:6px}
 .chips button i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--line))}
@@ -103,7 +105,8 @@ label.up svg{width:26px;height:26px}
   <div class="tiles"><button class="tile card" id="toMonth"><span class="mute sm"><span id="tileM">Tháng này</span>: chi tiêu của <span class="nOther">Đối phương</span></span><b class="num" id="stripOwes">0 đ</b><span class="mute sm">Tổng kết tháng ›</span></button>
   <div class="tw"><button class="tile card debt" id="toDebt"><span class="sm">Tổng nợ chưa trả</span><b class="num" id="debtTot">0 đ</b><span class="sm">Xem từng tháng ›</span></button><button class="eye" aria-label="Ẩn hoặc hiện số nợ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle class="e1" cx="12" cy="12" r="3"/><path class="e2" d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
   <label class="up"><input type="file" id="file" accept="image/*" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Thêm hóa đơn</label>
-  <button class="manual" id="manual">hoặc nhập bằng tay (hóa đơn, tiền mượn)</button>
+  <button class="manual" id="manual">hoặc nhập bằng tay (hóa đơn, tiền mượn, tiền trọ)</button>
+  <button class="newbar" id="newBar" hidden></button>
   <div class="chips" id="chips" role="group" aria-label="Lọc theo nguồn"></div>
   <div class="card days" id="days"></div>
 </section>
@@ -366,7 +369,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 20:40</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 20:50</p>
 </section>
 </div>
 
@@ -425,7 +428,13 @@ async function log(text,ref){const e={id:newId(),at:Date.now(),who:S.who,text:St
   try{if(local){S.log=[e,...S.log];lsSave();return}await db.doc('log/'+e.id).set(e)}catch(er){}}
 const ownLab=o=>o==='me'?S.names.me:o==='other'?S.names.other:'Chia đôi';
 const billLab=b=>(b.store||'Hóa đơn')+' '+b.date.split('-').reverse().slice(0,2).join('/');
-async function saveBill(b){if(local){S.bills=S.bills.filter(x=>x.id!==b.id).concat(b);lsSave();render();return}await db.doc('bills/'+b.id).set(b)}
+/* ---------- "new" markers ---------- */
+let SEEN={};try{SEEN=JSON.parse(localStorage.getItem('ctc-seen')||'null')||{}}catch(e){}
+if(!SEEN._base){SEEN._base=Date.now();try{localStorage.setItem('ctc-seen',JSON.stringify(SEEN))}catch(e){}}
+const saveSeen=()=>{try{localStorage.setItem('ctc-seen',JSON.stringify(SEEN))}catch(e){}};
+const isNew=b=>{const who=b.updBy||b.by||'me',t=b.updatedAt||0;return S.who&&who!==S.who&&t>Math.max(SEEN._base||0,SEEN[b.id]||0)};
+function markSeen(b){if(b&&isNew(b)){SEEN[b.id]=b.updatedAt||Date.now();saveSeen()}}
+async function saveBill(b){b={...b,updBy:S.who||'me'};if(local){S.bills=S.bills.filter(x=>x.id!==b.id).concat(b);lsSave();render();return}await db.doc('bills/'+b.id).set(b)}
 async function delBill(id){if(local){S.bills=S.bills.filter(x=>x.id!==id);lsSave();render();return}await db.doc('bills/'+id).delete()}
 async function setSettle(m,v){if(local){if(v)S.settle[m]=v;else delete S.settle[m];lsSave();render();return}
   if(v)await db.doc('settlements/'+m).set(v);else await db.doc('settlements/'+m).delete()}
@@ -559,7 +568,7 @@ function totals(){const t={net:0,me:0,ot:0,sh:0,loan:0};for(const b of monthBill
 const segHtml=(sel,data)=>{const M=esc(S.names.me),N=esc(S.names.other);
   return `<div class="seg" role="group" aria-label="Ai chịu món này">${[['me',M],['other',N],['both','Chia đôi']].map(([o,l])=>`<button class="${o}" ${data}="${o}" aria-pressed="${sel===o}">${l}</button>`).join('')}</div>`};
 const dLabel=s=>{const[y,m,d]=s.split('-').map(Number);return{d,wd:WD[new Date(y,m-1,d).getDay()],full:WD[new Date(y,m-1,d).getDay()]+', '+d+'/'+m+'/'+y}};
-function render(){setTimeout(hydrate,0);
+function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;document.title=(n?'('+n+') ':'')+'Chi tiêu chung'}
   const[y,m]=S.month.split('-');$('#mLabel').textContent='Tháng '+(+m)+'/'+y;
   document.querySelectorAll('.nMe').forEach(e=>e.textContent=S.names.me);
   document.querySelectorAll('.nOther').forEach(e=>e.textContent=S.names.other);
@@ -593,18 +602,20 @@ function render(){setTimeout(hydrate,0);
     const cnt=k=>k==='all'?bs.length:bs.filter(b=>srcOf(b)===k).length;
     $('#chips').innerHTML=[['all','Tất cả',''],['bhx','BHX','var(--bhx)'],['shopee','Shopee','var(--shp)'],['nuoc','Nước thùng','var(--wat)'],['cgv','CGV','var(--cgv)'],['kfm','Kingfood','var(--kfm)'],['loan','Tiền mượn','var(--loan)'],['rent','Tiền trọ','var(--rent)'],['','Mua ngoài, nhập tay','']].map(([k,l,c])=>`<button data-filter="${k}" aria-pressed="${S.filter===k}"${c?` style="--c:${c}"`:''}>${k==='all'?'':'<i></i>'}${l} <span class="num">${cnt(k)}</span></button>`).join('');
     const fb=S.filter==='all'?bs:bs.filter(b=>srcOf(b)===S.filter);
+    const nw=S.bills.filter(isNew),other=S.who==='other'?S.names.me:S.names.other;$('#newBar').hidden=!nw.length;
+    $('#newBar').textContent='🔔 '+other+' vừa cập nhật '+nw.length+' hóa đơn · bấm để đánh dấu đã xem';
     $('#days').innerHTML=fb.length?fb.map(b=>{const c=calc(b),L=dLabel(b.date),src=srcOf(b);
       return `<button class="row ${src}" data-open="${esc(b.id)}"><span class="day"><b class="num">${L.d}<i>/${+b.date.slice(5,7)}</i></b><span>${L.wd}</span></span>
-        <span><span class="s" style="display:block">${src?`<span class="tag ${src}">${SRC[src]}</span>`:''}${esc(b.store||'Hóa đơn')}</span><span class="o">${b.kind==='loan'?`${b.note?esc(b.note):'Cho mượn'}`:`${b.items.length} món · tổng bill <span class="num">${fmt(c.net)}</span>`}</span></span>
+        <span><span class="s" style="display:block">${isNew(b)?'<span class="newtag">MỚI</span>':''}${src?`<span class="tag ${src}">${SRC[src]}</span>`:''}${esc(b.store||'Hóa đơn')}</span><span class="o">${b.kind==='loan'?`${b.note?esc(b.note):'Cho mượn'}`:`${b.items.length} món · tổng bill <span class="num">${fmt(c.net)}</span>`}</span></span>
         <span class="t"><small>${b.kind==='loan'?N+' mượn':'Chi tiêu của '+N}</small><b class="num">${fmt(c.owes)}</b></span></button>`}).join('')
       :bs.length?'<p class="empty">Không có hóa đơn nào thuộc nhóm này trong tháng.</p>':`<p class="empty">Chưa có hóa đơn nào trong tháng ${+m}.<br>Bấm "Thêm hóa đơn" và chụp ảnh, AI sẽ tách các món giúp bạn.</p>`}
-  const LB=S.view==='bill'&&S.bills.find(x=>x.id===S.cur);
+  const LB=S.view==='bill'&&S.bills.find(x=>x.id===S.cur);if(LB)markSeen(LB);
   if(LB&&LB.kind==='loan'){const b=LB,L=dLabel(b.date),c=calc(b);
     $('#billBox').innerHTML=`<div class="bh"><h2><span class="tag loan" style="font-size:14px">Tiền mượn</span>${N} mượn</h2><span class="mute">${L.full}</span></div>
       <div class="lamt num">${fmt(c.net)}</div>
       <table class="bd"><tbody><tr><td>Hình thức</td><td>${b.method==='cash'?'Tiền mặt':'Chuyển khoản'}</td></tr>${b.note?`<tr><td>Ghi chú</td><td>${esc(b.note)}</td></tr>`:''}<tr><td>Cộng vào nợ của ${N}</td><td class="num">${fmt(c.net)}</td></tr></tbody></table>
       ${b.img?`<img class="bimg" data-img="${esc(b.img)}" alt="Ảnh chuyển khoản">`:''}
-      <p class="hint">Nhập bởi ${b.by==='other'?N:M}</p><div class="acts">${S.who!=='other'||b.by==='other'?'<button data-edit>Sửa</button>':''}<button class="danger own" data-del>Xoá</button></div>`}
+      <p class="hint">Nhập bởi ${b.by==='other'?N:M}</p><div class="acts">${S.who!=='other'||b.by==='other'?'<button data-edit>Sửa</button>':''}<button data-share>📣 Báo cho ${S.who==='other'?M:N}</button><button class="danger own" data-del>Xoá</button></div>`}
   if(S.view==='bill'&&!(LB&&LB.kind==='loan')){const b=S.bills.find(x=>x.id===S.cur);if(!b){go('list');return}
     const c=calc(b),L=dLabel(b.date),id=esc(b.id);
     $('#billBox').innerHTML=`<div class="bh"><h2>${srcOf(b)?`<span class="tag ${srcOf(b)}" style="font-size:14px">${SRC[srcOf(b)]}</span>`:''}${esc(b.store||'Hóa đơn')}</h2><span class="mute">${L.full}</span></div>
@@ -620,7 +631,7 @@ function render(){setTimeout(hydrate,0);
       <div class="qrow"><h3 class="qh">Ai chịu chi phí cho từng món?</h3>${S.editItems?'<button class="edbtn" data-lock>✓ Xong</button>':'<button data-unlock>✎ Chỉnh</button>'}</div>
       <div class="${S.editItems?'edzone':''}">${S.editItems?'<p class="edtag">✎ ĐANG CHỈNH · chạm để đổi người chịu</p>':''}
       ${b.items.map((i,k)=>`<div class="bit${S.editItems?' editing':' locked'}"><div class="h"><span>${esc(i.name)}</span><span class="num">${fmt(i.amount)}</span></div>${segHtml(i.owner,'data-k="'+k+'" data-o')}</div>`).join('')}</div>
-      <p class="hint">Nhập bởi ${b.by==='other'?N:M}</p><div class="acts">${S.who!=='other'||b.by==='other'?'<button data-edit>Sửa</button>':''}<button class="danger own" data-del>Xoá</button></div>`}
+      <p class="hint">Nhập bởi ${b.by==='other'?N:M}</p><div class="acts">${S.who!=='other'||b.by==='other'?'<button data-edit>Sửa</button>':''}<button data-share>📣 Báo cho ${S.who==='other'?M:N}</button><button class="danger own" data-del>Xoá</button></div>`}
   if(S.view==='month'){
     $('#mName').textContent='tháng '+(+m)+'/'+y;$('#owes').textContent=fmt(t.owes);
     $('#sumLine').textContent=bs.length?bs.length+' hóa đơn, bạn đã trả tổng '+fmt(t.net)+'.':'Chưa có hóa đơn nào.';
@@ -731,6 +742,7 @@ $('#billBox').addEventListener('click',async e=>{
   if(e.target.classList.contains('bimg')){e.target.classList.toggle('zoom');return}
   const btn=e.target.closest('button'),x=S.bills.find(y=>y.id===S.cur);if(!btn||!x)return;
   try{
+  if(btn.hasAttribute('data-share')){shareBill(x);return}
   if(btn.hasAttribute('data-unlock')){S.editItems=true;render();return}
   if(btn.hasAttribute('data-lock')){S.editItems=false;render();return}
   if(btn.dataset.o){if(!S.editItems)return;const k=+btn.dataset.k;if(x.items[k].owner===btn.dataset.o)return;
@@ -805,6 +817,11 @@ $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
 $('#logList').addEventListener('click',e=>{const b=e.target.closest('.lgb');if(!b)return;const id=b.dataset.bill,v=b.dataset.view;
   if(id){const x=S.bills.find(y=>y.id===id);if(!x){status('Hóa đơn này đã bị xoá.');return}S.month=x.date.slice(0,7);go('bill',id)}
   else if(v&&!(document.body.classList.contains('hao')&&v==='set'))go(v)});
+$('#newBar').onclick=()=>{S.bills.forEach(markSeen);render()};
+async function shareBill(x){const c=calc(x),me=S.who==='other'?S.names.other:S.names.me,dd=x.date.split('-').reverse().slice(0,2).join('/');
+  const txt=me+' vừa cập nhật '+(x.kind==='loan'?'khoản mượn':x.kind==='rent'?'tiền trọ':'hóa đơn')+': '+(x.store||'Hóa đơn')+' '+dd+' · tổng '+fmt(c.net)+', phần '+S.names.other+' '+fmt(c.owes)+'.\nXem và chọn món: '+location.origin+location.pathname;
+  try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt);status('Đã sao chép tin nhắn, dán vào Zalo để gửi.')}catch(e){status(txt)}}
 $('#saveNames').onclick=async()=>{const n={me:$('#nMe').value.trim()||'Tôi',other:$('#nOt').value.trim()||'Đối phương'};try{await setNames(n);S.names=n;render();status('Đã lưu tên.');log('Đổi tên thành '+n.me+' và '+n.other,{view:'set'})}catch(e){status('Không lưu được tên.')}};
 $('#namesBox').addEventListener('toggle',()=>{$('#nMe').value=S.names.me;$('#nOt').value=S.names.other});
 /* ---------- export ---------- */
