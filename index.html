@@ -37,7 +37,7 @@ input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:
 .ic svg{width:22px;height:22px;color:var(--ink)}
 .mnav{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 0 8px}.mnav b{min-width:7.5em;text-align:center}
 .mnav button{width:44px;padding:0;font-size:20px;background:transparent;border:0}
-#status{font-size:14px;color:var(--mute);min-height:1.5em;margin:0 0 8px}
+#status{font-size:14px;color:var(--mute);margin:0 0 8px}
 .card{background:var(--panel);border-radius:16px;padding:clamp(16px,3vw,22px);border:1px solid var(--line)}
 .back{position:sticky;top:10px;z-index:5;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 22px 0 16px;margin:0 0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:17px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
@@ -140,7 +140,7 @@ label.up svg{width:26px;height:26px}
   <ellipse cx="50" cy="63" rx="2.4" ry="1.7" fill="#7a4b4b"/>
   <path d="M45.5 67 Q48 70 50 67.5 Q52 70 54.5 67" stroke="#7a4b4b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
   <g class="m-arm-l" filter="url(#fur)"><ellipse cx="19" cy="76" rx="8" ry="10" fill="#efe3cf" transform="rotate(25 19 76)"/></g>
-  <g class="m-coin"><circle cx="50" cy="86" r="10" fill="url(#gCoin)" stroke="#a7700f" stroke-width="1.2"/><circle cx="50" cy="86" r="7" fill="none" stroke="#c98d17" stroke-width=".8"/><text x="50" y="90" text-anchor="middle" font-size="10" font-weight="800" fill="#8a5a0a" font-family="system-ui">₫</text><ellipse cx="46" cy="81.5" rx="3" ry="1.6" fill="#fff" opacity=".7"/></g>
+  
   <g class="m-arm-r" filter="url(#fur)"><ellipse cx="81" cy="76" rx="8" ry="10" fill="#efe3cf" transform="rotate(-25 81 76)"/></g>
 </svg></button>
   <div class="bub" id="bub" hidden role="status"><span id="bubTxt"></span><button class="bubx" id="bubX" aria-label="Ẩn lời nhắn">×</button></div>
@@ -428,7 +428,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 23:35</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 23:45</p>
 </section>
 </div>
 
@@ -535,7 +535,7 @@ function calc(b){const sub=b.items.reduce((a,i)=>a+(+i.amount||0),0);const net=M
 let db=null,local=false;const LS='chi-tieu-chung-v1';
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');S.bills=o.bills||[];S.settle=o.settle||{};if(o.names)S.names=o.names;if(o.debt)S.debt=o.debt;if(o.pin)S.pin=o.pin;if(o.log)S.log=o.log}catch(e){}}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({bills:S.bills,settle:S.settle,names:S.names,debt:S.debt,pin:S.pin,log:S.log.slice(0,300)}))}catch(e){status('Không lưu được trên trình duyệt này.')}}
-function status(t){$('#status').textContent=t}
+let stT=0;function status(t){const e=$('#status');e.textContent=t||'';e.hidden=!t;clearTimeout(stT);if(t)stT=setTimeout(()=>{e.hidden=true;e.textContent=''},4000)}
 async function log(text,ref){const e={id:newId(),at:Date.now(),who:S.who,text:String(text).slice(0,200),...(ref?{ref}:{})};
   try{if(local){S.log=[e,...S.log];lsSave();return}await db.doc('log/'+e.id).set(e)}catch(er){}}
 const ownLab=o=>o==='me'?S.names.me:o==='other'?S.names.other:'Chia đôi';
@@ -1020,7 +1020,7 @@ function build3D(){const T=window.THREE,cv=$('#m3d');const rd=new T.WebGLRendere
   const mouth=new T.Mesh(new T.TorusGeometry(.07,.016,8,20,Math.PI),new T.MeshStandardMaterial({color:0x7a4b4b}));mouth.rotation.z=Math.PI;mouth.position.set(0,-.12,1.09);body.add(mouth);
   const cc=document.createElement('canvas');cc.width=cc.height=128;const g2=cc.getContext('2d');const gr=g2.createRadialGradient(48,40,8,64,64,64);gr.addColorStop(0,'#fff2a8');gr.addColorStop(.6,'#f0b72e');gr.addColorStop(1,'#b9801a');g2.fillStyle=gr;g2.fillRect(0,0,128,128);g2.fillStyle='#8a5a0a';g2.font='800 70px system-ui';g2.textAlign='center';g2.textBaseline='middle';g2.translate(64,64);g2.rotate(-Math.PI/2);g2.fillText('₫',0,6);
   const coinT=new T.CanvasTexture(cc);const coin=new T.Mesh(new T.CylinderGeometry(.34,.34,.08,40),[new T.MeshStandardMaterial({color:0xd99a20,metalness:.6,roughness:.3}),new T.MeshStandardMaterial({map:coinT,metalness:.2,roughness:.35,emissive:0x3a2600}),new T.MeshStandardMaterial({map:coinT})]);
-  coin.rotation.x=Math.PI/2;coin.position.set(0,-.62,1.05);body.add(coin);
+  coin.rotation.x=Math.PI/2;coin.position.set(0,-.62,1.05);coin.visible=false;
   const arm=x=>{const a=new T.Group();const f=furry(sph,0xe2d2b8,0xfffbf3,.07,10,10);f.scale.set(.2,.36,.2);f.position.y=-.3;a.add(f);a.position.set(x,-.08,.55);body.add(a);return a};
   const aL=arm(-.88),aR=arm(.88);
   [-.42,.42].forEach(x=>{const f=furry(sph,0xd9c6a8,0xf6ecdc,.05,8,8);f.scale.set(.3,.18,.3);f.position.set(x,-1.15,.2);root.add(f)});
@@ -1038,7 +1038,7 @@ function build3D(){const T=window.THREE,cv=$('#m3d');const rd=new T.WebGLRendere
   let t0=performance.now(),jumpT=-9;const host=$('#mascot');
   new MutationObserver(()=>{if(host.classList.contains('jump'))jumpT=performance.now()/1000}).observe(host,{attributes:true,attributeFilter:['class']});
   const COIN0={y:-.62,z:1.05};const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);const bell=(t,d)=>Math.sin(Math.PI*Math.min(1,Math.max(0,t/d)));
-  const ACTS={wave:2.6,toss:2,clap:1.8,look:2.6,stretch:2.4,hop:1.6,dance:2.8,peek:2.2};let act='',actT=0,nextAt=1.5,lastAct='';
+  const ACTS={wave:2.6,clap:1.8,look:2.6,stretch:2.4,hop:1.6,dance:2.8,peek:2.2};let act='',actT=0,nextAt=1.5,lastAct='';
   function pick(t){const ks=Object.keys(ACTS).filter(k=>k!==lastAct);act=ks[Math.floor(Math.random()*ks.length)];lastAct=act;actT=t}
   function frame(now){requestAnimationFrame(frame);if(host.hidden||document.hidden)return;const t=(now-t0)/1000,talk=host.classList.contains('talk');
     const sp=talk?2.4:1.1,amp=talk?.3:.08;let y=Math.abs(Math.sin(t*sp*Math.PI))*amp,rz=Math.sin(t*sp*Math.PI)*(talk?.2:.05),ry=Math.sin(t*.7)*.25,rx=0,sy=1;
@@ -1109,7 +1109,7 @@ function applySeason(){const k=curSeason(),z=SEASON[k],L=$('#seasonFx'),D=$('#sd
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cnt=k==='winter'?14:10;for(let i=0;i<cnt;i++){const e=document.createElement('span');e.className='sf';e.innerHTML=SI[z.fall[i%z.fall.length]];
     const sz=k==='summer'?10+Math.random()*12:12+Math.random()*12;e.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${14+Math.random()*12}s,${3+Math.random()*3}s;animation-delay:${-Math.random()*20}s,${-Math.random()*3}s;opacity:${.45+Math.random()*.35}`+(k==='summer'?';animation-name:rise,sway':'');L.appendChild(e)}}
-$('#seasonSeg').addEventListener('click',e=>{const b=e.target.closest('[data-season]');if(!b)return;seasonPref=b.dataset.season;try{localStorage.setItem('ctc-season',seasonPref)}catch(er){}applySeason();status('Đã đổi giao diện: '+(SEASON[curSeason()]?SEASON[curSeason()].lab:'tắt hiệu ứng mùa')+'.')});
+$('#seasonSeg').addEventListener('click',e=>{const b=e.target.closest('[data-season]');if(!b)return;seasonPref=b.dataset.season;try{localStorage.setItem('ctc-season',seasonPref)}catch(er){}applySeason()});
 applySeason();
 $('#saveNames').onclick=async()=>{const n={me:$('#nMe').value.trim()||'Tôi',other:$('#nOt').value.trim()||'Đối phương'};try{await setNames(n);S.names=n;render();status('Đã lưu tên.');log('Đổi tên thành '+n.me+' và '+n.other,{view:'set'})}catch(e){status('Không lưu được tên.')}};
 $('#namesBox').addEventListener('toggle',()=>{$('#nMe').value=S.names.me;$('#nOt').value=S.names.other});
