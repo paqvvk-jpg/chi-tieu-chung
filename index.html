@@ -165,7 +165,7 @@ input[readonly]{background:var(--soft);border-color:transparent}
 <section id="vEdit" hidden>
   <button class="back" id="cancel"><span aria-hidden="true" style="font-size:28px;line-height:1;margin-top:-3px">‹</span> Huỷ</button>
   <div class="card">
-    <div class="seg typeSeg" id="typeA" role="group" aria-label="Loại nhập liệu" style="margin-bottom:14px"><button class="khac" data-type="bill">Hóa đơn</button><button class="ck own" data-type="loan">Tiền mượn</button><button class="rentb own" data-type="rent">Tiền trọ</button></div>
+    <div class="seg typeSeg" id="typeA" role="group" aria-label="Loại nhập liệu" style="margin-bottom:14px"><button class="khac" data-type="bill">Hóa đơn</button><button class="ck" data-type="loan">Tiền mượn</button><button class="rentb" data-type="rent">Tiền trọ</button></div>
     <h2 id="formH" style="font-size:22px;margin-bottom:12px">Hóa đơn mới</h2>
     <div class="scan" id="scan" hidden><img id="prev" alt="Ảnh hóa đơn"><p id="scanMsg"></p></div>
     <div class="two"><div><label for="fDate">Ngày mua</label><input id="fDate" type="date"></div><div><label for="fStore">Nơi mua</label><input id="fStore" placeholder="Siêu thị, chợ…" maxlength="60"></div></div>
@@ -246,7 +246,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 <section id="vLoan" hidden>
   <button class="back" id="loanCancel"><span aria-hidden="true" style="font-size:28px;line-height:1;margin-top:-3px">‹</span> Huỷ</button>
   <div class="card">
-    <div class="seg typeSeg" id="typeB" role="group" aria-label="Loại nhập liệu" style="margin-bottom:14px"><button class="khac" data-type="bill">Hóa đơn</button><button class="ck own" data-type="loan">Tiền mượn</button><button class="rentb own" data-type="rent">Tiền trọ</button></div>
+    <div class="seg typeSeg" id="typeB" role="group" aria-label="Loại nhập liệu" style="margin-bottom:14px"><button class="khac" data-type="bill">Hóa đơn</button><button class="ck" data-type="loan">Tiền mượn</button><button class="rentb" data-type="rent">Tiền trọ</button></div>
     <h2 id="loanH" style="font-size:22px;margin-bottom:12px">Cho <span class="nOther">Đối phương</span> mượn tiền</h2>
     <label>Hình thức</label>
     <div class="seg" id="lmSeg" role="group" aria-label="Hình thức cho mượn"><button class="ck" data-lm="ck">Chuyển khoản</button><button class="cash" data-lm="cash">Tiền mặt</button></div>
@@ -294,7 +294,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 <section id="vRent" hidden>
   <button class="back" id="rentCancel"><span aria-hidden="true" style="font-size:28px;line-height:1;margin-top:-3px">‹</span> Huỷ</button>
   <div class="card">
-    <div class="seg typeSeg" id="typeC" role="group" aria-label="Loại nhập liệu" style="margin-bottom:14px"><button class="khac" data-type="bill">Hóa đơn</button><button class="ck own" data-type="loan">Tiền mượn</button><button class="rentb own" data-type="rent">Tiền trọ</button></div>
+    <div class="seg typeSeg" id="typeC" role="group" aria-label="Loại nhập liệu" style="margin-bottom:14px"><button class="khac" data-type="bill">Hóa đơn</button><button class="ck" data-type="loan">Tiền mượn</button><button class="rentb" data-type="rent">Tiền trọ</button></div>
     <h2 id="rentH" style="font-size:22px;margin-bottom:4px">Tiền trọ</h2>
     <p class="hint" style="margin:0 0 10px;font-size:14px">Tiền phòng chia đôi cho hai người.</p>
     <div class="two"><div><label for="rM">Tháng</label><input id="rM" type="month"></div><div><label for="rRoom">Tiền phòng (chia đôi)</label><input id="rRoom" class="amt" inputmode="decimal" placeholder="VD 4tr"></div></div>
@@ -366,7 +366,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 20:35</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 20:40</p>
 </section>
 </div>
 
@@ -604,7 +604,7 @@ function render(){setTimeout(hydrate,0);
       <div class="lamt num">${fmt(c.net)}</div>
       <table class="bd"><tbody><tr><td>Hình thức</td><td>${b.method==='cash'?'Tiền mặt':'Chuyển khoản'}</td></tr>${b.note?`<tr><td>Ghi chú</td><td>${esc(b.note)}</td></tr>`:''}<tr><td>Cộng vào nợ của ${N}</td><td class="num">${fmt(c.net)}</td></tr></tbody></table>
       ${b.img?`<img class="bimg" data-img="${esc(b.img)}" alt="Ảnh chuyển khoản">`:''}
-      <div class="acts own"><button data-edit>Sửa</button><button class="danger" data-del>Xoá</button></div>`}
+      <p class="hint">Nhập bởi ${b.by==='other'?N:M}</p><div class="acts">${S.who!=='other'||b.by==='other'?'<button data-edit>Sửa</button>':''}<button class="danger own" data-del>Xoá</button></div>`}
   if(S.view==='bill'&&!(LB&&LB.kind==='loan')){const b=S.bills.find(x=>x.id===S.cur);if(!b){go('list');return}
     const c=calc(b),L=dLabel(b.date),id=esc(b.id);
     $('#billBox').innerHTML=`<div class="bh"><h2>${srcOf(b)?`<span class="tag ${srcOf(b)}" style="font-size:14px">${SRC[srcOf(b)]}</span>`:''}${esc(b.store||'Hóa đơn')}</h2><span class="mute">${L.full}</span></div>
@@ -629,7 +629,7 @@ function render(){setTimeout(hydrate,0);
     $('#sumRows').innerHTML=`<tr><td>${M} chịu (riêng + ½ chia đôi)</td><td class="num">${fmt(t.me+t.sh/2)}</td></tr><tr><td>${N} chịu (riêng + ½ chia đôi)</td><td class="num">${fmt(t.ot-t.loan+t.sh/2)}</td></tr>${t.loan?`<tr><td>Tiền ${N} mượn</td><td class="num">${fmt(t.loan)}</td></tr>`:''}<tr><td><b>Làm tròn, ${N} trả bạn</b></td><td class="num"><b>${fmt(t.owes)}</b></td></tr>`;
   }
 }
-function renderForm(){if(!F)return;$('#feeRow').hidden=!(F.preview||F.img||F.lockFee||money(F.fee)||money(F.discount));$('#typeA').hidden=!!(F.id||F.preview)||S.who==='other';$('#typeA').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type==='bill'));renderSrc();
+function renderForm(){if(!F)return;$('#feeRow').hidden=!(F.preview||F.img||F.lockFee||money(F.fee)||money(F.discount));$('#typeA').hidden=!!(F.id||F.preview);$('#typeA').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type==='bill'));renderSrc();
   $('#fDate').value=F.date;$('#fStore').value=F.store;$('#fFee').value=F.fee;$('#fDisc').value=F.discount;$('#fFee').readOnly=$('#fDisc').readOnly=!!F.lockFee;$('#aiNote').hidden=!F.items.some(i=>i.ai);
   const sc=$('#scan');sc.hidden=!(F.preview||F.img);if(!sc.hidden){$('#prev').src=F.preview||'';if(!F.preview)loadImg(F.img).then(u=>{if(u)$('#prev').src=u});$('#scanMsg').textContent=F.scanMsg||'';$('#scanMsg').className=F.scanning?'pulse':''}
   $('#items').innerHTML=F.items.map((i,k)=>`<div class="it${i.owner?'':' un'}" data-i="${k}"><div class="h"><input data-f="name" placeholder="Món ${k+1}" value="${esc(i.name)}" aria-label="Tên món ${k+1}">${i.ai?`<span class="lock num" title="Giá đọc từ hóa đơn">${esc(i.amount)} đ</span><span></span>`:`<input data-f="amount" class="amt" inputmode="decimal" placeholder="Giá" value="${esc(i.amount)}" aria-label="Giá món ${k+1}"><button class="x" data-rm="${k}" aria-label="Bỏ món ${k+1}"${F.items.length<2?' disabled':''}>×</button>`}</div>${segHtml(i.owner,'data-own')}</div>`).join('');
@@ -652,7 +652,7 @@ $('#days').addEventListener('click',e=>{const r=e.target.closest('[data-open]');
 $('#file').addEventListener('change',e=>{onFile(e.target.files[0]);e.target.value=''});
 /* ---------- loans ---------- */
 let LN=null;
-function openLoan(x){LN=x?{id:x.id,method:x.method||'ck',date:x.date,amount:vn(x.items[0]&&x.items[0].amount),note:x.note||'',img:x.img||null,ai:!!(x.items[0]&&x.items[0].ai)}:{id:null,method:'ck',date:today(),amount:'',note:'',img:null,ai:false};go('loan');renderLoan()}
+function openLoan(x){LN=x?{by:x.by||'me',id:x.id,method:x.method||'ck',date:x.date,amount:vn(x.items[0]&&x.items[0].amount),note:x.note||'',img:x.img||null,ai:!!(x.items[0]&&x.items[0].ai)}:{id:null,method:'ck',date:today(),amount:'',note:'',img:null,ai:false};go('loan');renderLoan()}
 function renderLoan(){if(!LN)return;$('#typeB').hidden=!!LN.id;$('#typeB').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type==='loan'));document.querySelectorAll('#lmSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lm===LN.method));
   $('#ckBox').hidden=LN.method!=='ck'||LN.ai;$('#lDate').value=LN.date;$('#lNote').value=LN.note;
   $('#lAmt').hidden=LN.ai;$('#lLock').hidden=!LN.ai;$('#lLock').textContent=LN.amount+' đ';$('#lAmt').value=LN.amount;$('#lAiNote').hidden=!LN.ai;
@@ -662,7 +662,7 @@ document.querySelectorAll('.typeSeg').forEach(g=>g.addEventListener('click',e=>{
   F=null;LN=null;RN=null;const t=b.dataset.type;if(t==='bill'){F=blank();go('edit')}else if(t==='loan')openLoan(null);else openRent(null)}));
 /* ---------- rent ---------- */
 let RN=null;
-function openRent(x){if(x){const room=x.items.find(i=>i.name==='Tiền phòng');RN={id:x.id,month:x.date.slice(0,7),note:x.note||'',room:room?vn(room.amount):'',ex:x.items.filter(i=>i!==room).map(i=>({name:i.name,amount:vn(i.amount),owner:i.owner}))}}
+function openRent(x){if(x){const room=x.items.find(i=>i.name==='Tiền phòng');RN={by:x.by||'me',id:x.id,month:x.date.slice(0,7),note:x.note||'',room:room?vn(room.amount):'',ex:x.items.filter(i=>i!==room).map(i=>({name:i.name,amount:vn(i.amount),owner:i.owner}))}}
   else RN={id:null,month:today().slice(0,7),note:'',room:'',ex:[]};go('rent');renderRent()}
 function renderRent(){if(!RN)return;$('#typeC').hidden=!!RN.id;$('#typeC').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type==='rent'));
   $('#rM').value=RN.month;$('#rNote').value=RN.note;$('#rRoom').value=RN.room;$('#rentH').textContent=RN.id?'Sửa tiền trọ':'Tiền trọ';
@@ -681,7 +681,7 @@ $('#rSave').onclick=async()=>{if(!RN)return;const m=RN.month;if(!/^\d{4}-\d{2}$/
   const dup=S.bills.find(b=>b.kind==='rent'&&b.date.slice(0,7)===m&&b.id!==RN.id);if(dup){status('Tháng này đã có tiền trọ. Mở khoản đó trong danh sách để sửa.');return}
   const items=rItems();if(!items.length){status('Nhập tiền phòng.');return}
   const[y,mm]=m.split('-').map(Number),d=m+'-'+pad(new Date(y,mm,0).getDate()),isNew=!RN.id;
-  const b={id:RN.id||newId(),kind:'rent',date:d,store:'Tiền trọ tháng '+mm+'/'+y,note:RN.note.trim(),src:'rent',fee:0,discount:0,img:null,items,updatedAt:Date.now()};
+  const b={by:RN.by||S.who||'me',id:RN.id||newId(),kind:'rent',date:d,store:'Tiền trọ tháng '+mm+'/'+y,note:RN.note.trim(),src:'rent',fee:0,discount:0,img:null,items,updatedAt:Date.now()};
   $('#rSave').disabled=true;
   try{await saveBill(b);RN=null;S.month=m;go('bill',b.id);status('Đã lưu tiền trọ.');log((isNew?'Nhập ':'Sửa ')+b.store+' · '+fmt(calc(b).net)+', '+S.names.other+' chịu '+fmt(calc(b).owes),{bill:b.id})}
   catch(er){status('Không lưu được: '+(er&&er.message||er));$('#rSave').disabled=false}};
@@ -703,7 +703,7 @@ $('#lSave').onclick=async()=>{if(!LN)return;const a=money(LN.amount);if(!a){stat
   $('#lSave').disabled=true;
   if(LN.blob&&!LN.img&&!local)LN.img=await saveImg(LN.blob);
   const isNew=!LN.id,m=LN.method==='cash'?'Tiền mặt':'Chuyển khoản';
-  const b={id:LN.id||newId(),kind:'loan',method:LN.method,date:LN.date,store:m,note:LN.note.trim(),src:'loan',fee:0,discount:0,img:LN.img||null,items:[{name:'Tiền mượn ('+m.toLowerCase()+')',amount:a,owner:'other',...(LN.ai?{ai:true}:{})}],updatedAt:Date.now()};
+  const b={by:LN.by||S.who||'me',id:LN.id||newId(),kind:'loan',method:LN.method,date:LN.date,store:m,note:LN.note.trim(),src:'loan',fee:0,discount:0,img:LN.img||null,items:[{name:'Tiền mượn ('+m.toLowerCase()+')',amount:a,owner:'other',...(LN.ai?{ai:true}:{})}],updatedAt:Date.now()};
   try{await saveBill(b);if(LN.preview)URL.revokeObjectURL(LN.preview);LN=null;S.month=b.date.slice(0,7);go('bill',b.id);status('Đã lưu khoản cho mượn.');
     log((isNew?'Cho ':'Sửa khoản cho ')+S.names.other+' mượn '+fmt(a)+' ('+m.toLowerCase()+') ngày '+b.date.split('-').reverse().join('/'),{bill:b.id})}
   catch(er){status('Không lưu được: '+(er&&er.message||er));$('#lSave').disabled=false}};
