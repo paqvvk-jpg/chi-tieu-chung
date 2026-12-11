@@ -303,6 +303,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 <style>
 .lgd{font-size:13px;color:var(--mute);font-weight:500;padding:14px 0 4px}
 .lg{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.lgb{grid-template-columns:3.2em minmax(0,1fr) auto;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;min-height:44px;padding:9px 0;font-size:15px;color:inherit}.lgb b{color:var(--mute);font-size:20px;align-self:center}.lgb i{font-style:normal;font-size:13px}
 .lg time{color:var(--mute);font-size:13px;padding-top:2px}
 .who{display:inline-block;font-size:12px;font-weight:500;border-radius:5px;padding:0 6px;margin-right:6px;background:var(--soft)}
 .who.other{background:var(--brick);color:#fff}.who.me{background:var(--ink);color:var(--bg)}
@@ -410,7 +411,7 @@ let db=null,local=false;const LS='chi-tieu-chung-v1';
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');S.bills=o.bills||[];S.settle=o.settle||{};if(o.names)S.names=o.names;if(o.debt)S.debt=o.debt;if(o.pin)S.pin=o.pin;if(o.log)S.log=o.log}catch(e){}}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({bills:S.bills,settle:S.settle,names:S.names,debt:S.debt,pin:S.pin,log:S.log.slice(0,300)}))}catch(e){status('Không lưu được trên trình duyệt này.')}}
 function status(t){$('#status').textContent=t}
-async function log(text){const e={id:newId(),at:Date.now(),who:S.who,text:String(text).slice(0,200)};
+async function log(text,ref){const e={id:newId(),at:Date.now(),who:S.who,text:String(text).slice(0,200),...(ref?{ref}:{})};
   try{if(local){S.log=[e,...S.log];lsSave();return}await db.doc('log/'+e.id).set(e)}catch(er){}}
 const ownLab=o=>o==='me'?S.names.me:o==='other'?S.names.other:'Chia đôi';
 const billLab=b=>(b.store||'Hóa đơn')+' '+b.date.split('-').reverse().slice(0,2).join('/');
@@ -536,7 +537,9 @@ function render(){setTimeout(hydrate,0);
     $('#logList').innerHTML=S.log.length?S.log.map(e=>{const d=new Date(e.at),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
       const hd=k!==last?`<div class="lgd">${k===td?'Hôm nay':WD[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}</div>`:'';last=k;
       const w=e.who==='me'||e.who==='other'?`<span class="who ${e.who}">${esc(e.who==='me'?S.names.me:S.names.other)}</span>`:'';
-      return hd+`<div class="lg"><time class="num">${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${w}${esc(e.text)}</span></div>`}).join('')
+      const r=e.ref||{},has=r.bill||r.view,gone=r.bill&&!S.bills.some(b=>b.id===r.bill);
+      return hd+(has?`<button class="lg lgb" data-bill="${esc(r.bill||'')}" data-view="${esc(r.view||'')}"><time class="num">${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${w}${esc(e.text)}${gone?' <i class="mute">(đã xoá)</i>':''}</span><b aria-hidden="true">›</b></button>`
+        :`<div class="lg"><time class="num">${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${w}${esc(e.text)}</span></div>`)}).join('')
       :'<p class="empty">Chưa có thao tác nào được ghi lại.</p>'}
   if(S.view==='set')renderSetExtra();
   if(S.view==='set'){const ml=k=>{const[yy,mm]=k.split('-');return 'Tháng '+(+mm)+'/'+yy};const o=[];
@@ -637,7 +640,7 @@ $('#rSave').onclick=async()=>{if(!RN)return;const m=RN.month;if(!/^\d{4}-\d{2}$/
   const[y,mm]=m.split('-').map(Number),d=m+'-'+pad(new Date(y,mm,0).getDate()),isNew=!RN.id;
   const b={id:RN.id||newId(),kind:'rent',date:d,store:'Tiền trọ tháng '+mm+'/'+y,note:RN.note.trim(),src:'rent',fee:0,discount:0,img:null,items,updatedAt:Date.now()};
   $('#rSave').disabled=true;
-  try{await saveBill(b);RN=null;S.month=m;go('bill',b.id);status('Đã lưu tiền trọ.');log((isNew?'Nhập ':'Sửa ')+b.store+' · '+fmt(calc(b).net)+', '+S.names.other+' chịu '+fmt(calc(b).owes))}
+  try{await saveBill(b);RN=null;S.month=m;go('bill',b.id);status('Đã lưu tiền trọ.');log((isNew?'Nhập ':'Sửa ')+b.store+' · '+fmt(calc(b).net)+', '+S.names.other+' chịu '+fmt(calc(b).owes),{bill:b.id})}
   catch(er){status('Không lưu được: '+(er&&er.message||er));$('#rSave').disabled=false}};
 $('#loanCancel').onclick=()=>{const back=LN&&LN.id;if(LN&&LN.preview)URL.revokeObjectURL(LN.preview);LN=null;back?go('bill',back):go('list')};
 $('#lmSeg').addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if(b&&LN){LN.method=b.dataset.lm;renderLoan()}});
@@ -659,7 +662,7 @@ $('#lSave').onclick=async()=>{if(!LN)return;const a=money(LN.amount);if(!a){stat
   const isNew=!LN.id,m=LN.method==='cash'?'Tiền mặt':'Chuyển khoản';
   const b={id:LN.id||newId(),kind:'loan',method:LN.method,date:LN.date,store:m,note:LN.note.trim(),src:'loan',fee:0,discount:0,img:LN.img||null,items:[{name:'Tiền mượn ('+m.toLowerCase()+')',amount:a,owner:'other',...(LN.ai?{ai:true}:{})}],updatedAt:Date.now()};
   try{await saveBill(b);if(LN.preview)URL.revokeObjectURL(LN.preview);LN=null;S.month=b.date.slice(0,7);go('bill',b.id);status('Đã lưu khoản cho mượn.');
-    log((isNew?'Cho ':'Sửa khoản cho ')+S.names.other+' mượn '+fmt(a)+' ('+m.toLowerCase()+') ngày '+b.date.split('-').reverse().join('/'))}
+    log((isNew?'Cho ':'Sửa khoản cho ')+S.names.other+' mượn '+fmt(a)+' ('+m.toLowerCase()+') ngày '+b.date.split('-').reverse().join('/'),{bill:b.id})}
   catch(er){status('Không lưu được: '+(er&&er.message||er));$('#lSave').disabled=false}};
 $('#manual').onclick=()=>{F=blank();go('edit');renderForm()};
 $('#cancel').onclick=()=>{const back=F&&F.id;if(F&&F.preview)URL.revokeObjectURL(F.preview);F=null;back?go('bill',back):go('list')};
@@ -679,14 +682,14 @@ $('#save').onclick=async()=>{
   if(F.blob&&!F.img&&!local){F.img=await saveImg(F.blob);if(!F.img)status('Không lưu được ảnh, vẫn lưu hóa đơn.')}
   const isNew=!F.id;
   const b={id:F.id||newId(),date:F.date,store:F.store.trim(),fee:money(F.fee),discount:money(F.discount),items,img:F.img||null,aiTotal:F.aiTotal||0,aiFees:!!F.lockFee,src:F.src||'',by:F.by||S.who||'me',updatedAt:Date.now()};
-  try{await saveBill(b);if(F.preview)URL.revokeObjectURL(F.preview);F=null;S.month=b.date.slice(0,7);go('bill',b.id);status('Đã lưu hóa đơn.');log((isNew?'Thêm hóa đơn ':'Sửa hóa đơn ')+billLab(b)+' · '+fmt(calc(b).net))}
+  try{await saveBill(b);if(F.preview)URL.revokeObjectURL(F.preview);F=null;S.month=b.date.slice(0,7);go('bill',b.id);status('Đã lưu hóa đơn.');log((isNew?'Thêm hóa đơn ':'Sửa hóa đơn ')+billLab(b)+' · '+fmt(calc(b).net),{bill:b.id})}
   catch(e){status('Không lưu được: '+(e&&e.message||e));$('#save').disabled=false}};
 $('#billBox').addEventListener('click',async e=>{
   if(e.target.classList.contains('bimg')){e.target.classList.toggle('zoom');return}
   const btn=e.target.closest('button'),x=S.bills.find(y=>y.id===S.cur);if(!btn||!x)return;
   try{
   if(btn.dataset.o){const k=+btn.dataset.k;if(x.items[k].owner===btn.dataset.o)return;
-    await saveBill({...x,items:x.items.map((i,j)=>j===k?{...i,owner:btn.dataset.o}:i),updatedAt:Date.now()});status('Đã đổi món "'+x.items[k].name+'".');log('Đổi "'+x.items[k].name+'" từ '+ownLab(x.items[k].owner)+' sang '+ownLab(btn.dataset.o)+' ('+billLab(x)+')')}
+    await saveBill({...x,items:x.items.map((i,j)=>j===k?{...i,owner:btn.dataset.o}:i),updatedAt:Date.now()});status('Đã đổi món "'+x.items[k].name+'".');log('Đổi "'+x.items[k].name+'" từ '+ownLab(x.items[k].owner)+' sang '+ownLab(btn.dataset.o)+' ('+billLab(x)+')',{bill:x.id})}
   else if(btn.hasAttribute('data-edit')&&x.kind==='loan')openLoan(x);
   else if(btn.hasAttribute('data-edit')&&x.kind==='rent')openRent(x);
   else if(btn.hasAttribute('data-edit')){F={...blank(),by:x.by||'me',id:x.id,date:x.date,store:x.store||'',fee:vn(x.fee),discount:vn(x.discount),img:x.img||null,aiTotal:x.aiTotal||0,lockFee:!!x.aiFees,src:srcOf(x),srcTouched:true,items:x.items.map(i=>({name:i.name,amount:vn(i.amount),owner:i.owner,ai:!!i.ai}))};go('edit');renderForm()}
@@ -694,8 +697,8 @@ $('#billBox').addEventListener('click',async e=>{
   }catch(er){status('Không cập nhật được: '+(er&&er.message||er))}});
 $('#dSave').onclick=async()=>{const m=$('#dM').value,a=money($('#dA').value);if(!m){status('Chọn tháng.');return}
   if(S.debt.manual&&S.debt.manual[m]!=null){status('Tháng này đã có số nợ và đã bị khoá. Muốn xoá thì vào Cài đặt.');return}if(!a){status('Nhập số tiền.');return}
-  try{await saveDebt({...S.debt,manual:{...S.debt.manual,[m]:a}});$('#dA').value='';status('Đã lưu số nợ tháng '+m.slice(5)+'.');log('Nhập nợ tháng '+(+m.slice(5))+'/'+m.slice(0,4)+' +'+fmt(a))}catch(e){status('Không lưu được.')}};
-$('#oSave').onclick=async()=>{if(S.debt.opening){status('Nợ từ trước đã được nhập và bị khoá.');return}try{const ov=money($('#dO').value);await saveDebt({...S.debt,opening:ov});status('Đã lưu nợ từ trước.');log('Nhập nợ từ trước '+fmt(ov))}catch(e){status('Không lưu được.')}};
+  try{await saveDebt({...S.debt,manual:{...S.debt.manual,[m]:a}});$('#dA').value='';status('Đã lưu số nợ tháng '+m.slice(5)+'.');log('Nhập nợ tháng '+(+m.slice(5))+'/'+m.slice(0,4)+' +'+fmt(a),{view:'debt'})}catch(e){status('Không lưu được.')}};
+$('#oSave').onclick=async()=>{if(S.debt.opening){status('Nợ từ trước đã được nhập và bị khoá.');return}try{const ov=money($('#dO').value);await saveDebt({...S.debt,opening:ov});status('Đã lưu nợ từ trước.');log('Nhập nợ từ trước '+fmt(ov),{view:'debt'})}catch(e){status('Không lưu được.')}};
 document.querySelectorAll('.names').forEach(d=>d.addEventListener('toggle',()=>{if($('#dO'))$('#dO').value=vn(S.debt.opening)}));
 /* ---------- PIN, hide, reset ---------- */
 try{S.hide=localStorage.getItem('ctc-hide')==='1'}catch(e){}
@@ -711,7 +714,7 @@ async function savePin(h){if(local){S.pin=h;lsSave();render();return}await db.do
 async function setNewPin(){const a=await askPin('Đặt mã PIN mới','Nhập 4 số bạn muốn dùng.');if(a===null)return false;
   const b=await askPin('Nhập lại mã PIN','Nhập lại 4 số để xác nhận.');if(b===null)return false;
   if(a!==b){status('Hai lần nhập không khớp, chưa đặt mã PIN.');return false}
-  try{const h=await hashPin(a),had=!!S.pin;await savePin(h);S.pin=h;status('Đã lưu mã PIN.');log(had?'Đổi mã PIN':'Đặt mã PIN');return true}catch(e){status('Không lưu được mã PIN.');return false}}
+  try{const h=await hashPin(a),had=!!S.pin;await savePin(h);S.pin=h;status('Đã lưu mã PIN.');log(had?'Đổi mã PIN':'Đặt mã PIN',{view:'set'});return true}catch(e){status('Không lưu được mã PIN.');return false}}
 async function needPin(title,msg){if(!S.pin){status('Bạn cần đặt mã PIN trước.');if(!await setNewPin())return false}
   const p=await askPin(title,msg);if(p===null)return false;if(await hashPin(p)===S.pin)return true;status('Sai mã PIN.');return false}
 $('#pinSet').onclick=async()=>{if(S.pin&&!await needPin('Đổi mã PIN','Nhập mã PIN hiện tại.'))return;await setNewPin()};
@@ -721,12 +724,12 @@ $('#resetAll').onclick=async()=>{if(!await needPin('Reset toàn bộ dữ liệu
     else{for(const b of [...S.bills])await db.doc('bills/'+b.id).delete();for(const k of Object.keys(S.settle))await db.doc('settlements/'+k).delete();await db.doc('meta/debt').delete();S.debt={opening:0,manual:{},paid:[]}}
     go('list');status('Đã reset toàn bộ dữ liệu.');log('Reset toàn bộ dữ liệu')}catch(e){status('Reset chưa xong: '+(e&&e.message||e))}};
 $('#pSave').onclick=async()=>{const d=$('#pD').value,a=money($('#pA').value);if(!d||!a){status('Nhập ngày và số tiền đã trả.');return}
-  try{await saveDebt({...S.debt,paid:[...(S.debt.paid||[]),{id:newId(),date:d,amount:a}]});$('#pA').value='';status('Đã ghi '+S.names.other+' trả '+fmt(a)+'.');log('Ghi '+S.names.other+' đã trả '+fmt(a)+' ngày '+d.split('-').reverse().join('/'))}catch(e){status('Không lưu được.')}};
+  try{await saveDebt({...S.debt,paid:[...(S.debt.paid||[]),{id:newId(),date:d,amount:a}]});$('#pA').value='';status('Đã ghi '+S.names.other+' trả '+fmt(a)+'.');log('Ghi '+S.names.other+' đã trả '+fmt(a)+' ngày '+d.split('-').reverse().join('/'),{view:'debt'})}catch(e){status('Không lưu được.')}};
 $('#delDebt').onclick=async()=>{const v=$('#delSel').value;if(!v)return;const lab=$('#delSel').selectedOptions[0].textContent;
   if(!await needPin('Xoá số nợ','Xoá mục: '+lab+'. Nhập mã PIN để tiếp tục.'))return;
   const d={...S.debt,manual:{...S.debt.manual},paid:[...(S.debt.paid||[])]};
   if(v==='o')d.opening=0;else if(v.startsWith('m:'))delete d.manual[v.slice(2)];else if(v.startsWith('p:'))d.paid=d.paid.filter(p=>p.id!==v.slice(2));
-  try{await saveDebt(d);status('Đã xoá: '+lab+'.');log('Xoá số nợ: '+lab)}catch(e){status('Không xoá được.')}};
+  try{await saveDebt(d);status('Đã xoá: '+lab+'.');log('Xoá số nợ: '+lab,{view:'debt'})}catch(e){status('Không xoá được.')}};
 /* ---------- who / Hào mode ---------- */
 function setWho(w){S.who=w;try{localStorage.setItem('ctc-who',w)}catch(e){}document.body.classList.toggle('hao',w==='other');render()}
 document.body.classList.toggle('hao',S.who==='other');
@@ -741,7 +744,7 @@ const keyMsg=(t,bad)=>{const m=$('#keyMsg');m.textContent=t;m.style.color=bad?'v
 $('#keySave').onclick=()=>{const k=$('#keyIn').value.replace(/\s+/g,'');if(k.length<20){keyMsg(k?'Key quá ngắn, có thể bạn chưa copy đủ. Copy lại toàn bộ key nhé.':'Ô đang trống. Nhấn giữ vào ô và chọn Dán.',true);return}
   try{localStorage.setItem('ctc-gemini',k)}catch(e){keyMsg('Trình duyệt không cho lưu. Thử tắt chế độ ẩn danh.',true);return}$('#keyIn').value='';keyMsg('Đã lưu key ✓ Giờ bạn có thể chụp hóa đơn để AI đọc.');renderSetExtra()};
 $('#keyShare').onclick=async()=>{const k=$('#keyIn').value.replace(/\s+/g,'')||localKey();if(k.length<20){keyMsg('Dán key vào ô trước rồi bấm nút này.',true);return}
-  try{await db.doc('meta/ai').set({key:k});S.sharedKey=k;$('#keyIn').value='';keyMsg('Đã lưu key dùng chung ✓ Mọi máy đều dùng được AI.');log('Lưu key AI dùng chung');renderSetExtra()}catch(e){keyMsg('Không lưu được: '+(e&&e.message||e),true)}};
+  try{await db.doc('meta/ai').set({key:k});S.sharedKey=k;$('#keyIn').value='';keyMsg('Đã lưu key dùng chung ✓ Mọi máy đều dùng được AI.');log('Lưu key AI dùng chung',{view:'set'});renderSetExtra()}catch(e){keyMsg('Không lưu được: '+(e&&e.message||e),true)}};
 $('#keyDel').onclick=async()=>{try{localStorage.removeItem('ctc-gemini')}catch(e){}try{if(S.sharedKey){await db.doc('meta/ai').delete();S.sharedKey='';log('Xoá key AI dùng chung')}}catch(e){}keyMsg('Đã xoá key.');renderSetExtra()};
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   let d;try{d=JSON.parse(await f.text())}catch(er){status('File không đọc được.');return}
@@ -752,9 +755,12 @@ $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
     if(d.debt)await db.doc('meta/debt').set({opening:+d.debt.opening||0,manual:d.debt.manual||{},paid:Array.isArray(d.debt.paid)?d.debt.paid:[]});
     if(d.names)await db.doc('meta/names').set(d.names);
     for(const l of (d.log||[])){if(l&&l.id)await db.doc('log/'+String(l.id)).set(l)}
-    status('Đã nhập '+d.bills.length+' hóa đơn.');log('Nhập dữ liệu từ file: '+d.bills.length+' hóa đơn')}
+    status('Đã nhập '+d.bills.length+' hóa đơn.');log('Nhập dữ liệu từ file: '+d.bills.length+' hóa đơn',{view:'list'})}
   catch(er){status('Nhập chưa xong: '+(er&&er.message||er))}});
-$('#saveNames').onclick=async()=>{const n={me:$('#nMe').value.trim()||'Tôi',other:$('#nOt').value.trim()||'Đối phương'};try{await setNames(n);S.names=n;render();status('Đã lưu tên.');log('Đổi tên thành '+n.me+' và '+n.other)}catch(e){status('Không lưu được tên.')}};
+$('#logList').addEventListener('click',e=>{const b=e.target.closest('.lgb');if(!b)return;const id=b.dataset.bill,v=b.dataset.view;
+  if(id){const x=S.bills.find(y=>y.id===id);if(!x){status('Hóa đơn này đã bị xoá.');return}S.month=x.date.slice(0,7);go('bill',id)}
+  else if(v&&!(document.body.classList.contains('hao')&&v==='set'))go(v)});
+$('#saveNames').onclick=async()=>{const n={me:$('#nMe').value.trim()||'Tôi',other:$('#nOt').value.trim()||'Đối phương'};try{await setNames(n);S.names=n;render();status('Đã lưu tên.');log('Đổi tên thành '+n.me+' và '+n.other,{view:'set'})}catch(e){status('Không lưu được tên.')}};
 $('#namesBox').addEventListener('toggle',()=>{$('#nMe').value=S.names.me;$('#nOt').value=S.names.other});
 /* ---------- export ---------- */
 const libs={};
