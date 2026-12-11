@@ -106,6 +106,22 @@ label.up svg{width:26px;height:26px}
 .empty{padding:22px 4px;color:var(--mute);text-align:center}
 </style>
 <section id="vList">
+<div class="masc" id="mascot" hidden>
+  <button class="mbody" id="mBody" aria-label="Xem thông báo"><svg viewBox="0 0 80 96" aria-hidden="true">
+  <ellipse cx="40" cy="92" rx="22" ry="3.5" fill="rgba(0,0,0,.18)"/>
+  <g class="m-arm-l"><path d="M14 50 Q4 46 6 36" stroke="#141210" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  <g class="m-arm-r"><path d="M66 50 Q77 44 74 33" stroke="#141210" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  <path d="M14 10 Q14 5 19 5 H61 Q66 5 66 10 V78 L60 84 L54 78 L48 84 L42 78 L36 84 L30 78 L24 84 L18 78 L14 82 Z" fill="#fffdf6" stroke="#141210" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M14 10 Q14 5 19 5 H61 Q66 5 66 10 V16 H14 Z" fill="#c8371e"/>
+  <g class="m-eyes"><ellipse cx="31" cy="34" rx="3.6" ry="4.6" fill="#141210"/><ellipse cx="49" cy="34" rx="3.6" ry="4.6" fill="#141210"/>
+  <circle cx="32.2" cy="32.4" r="1.2" fill="#fff"/><circle cx="50.2" cy="32.4" r="1.2" fill="#fff"/></g>
+  <ellipse cx="24" cy="44" rx="4" ry="2.4" fill="#f4a08a" opacity=".8"/><ellipse cx="56" cy="44" rx="4" ry="2.4" fill="#f4a08a" opacity=".8"/>
+  <path d="M34 44 Q40 50 46 44" stroke="#141210" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M24 58 H56 M24 65 H48" stroke="#d4cec5" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="40" y="74" text-anchor="middle" font-size="7" font-weight="700" fill="#178a3c" font-family="system-ui">₫</text>
+</svg></button>
+  <div class="bub" id="bub" hidden role="status"><span id="bubTxt"></span><button class="bubx" id="bubX" aria-label="Ẩn lời nhắn">×</button></div>
+</div>
   <div class="tiles"><button class="tile card" id="toMonth"><span class="mute sm"><span id="tileM">Tháng này</span>: chi tiêu của <span class="nOther">Đối phương</span></span><b class="num" id="stripOwes">0 đ</b><span class="mute sm">Tổng kết tháng ›</span></button>
   <div class="tw"><button class="tile card debt" id="toDebt"><span class="sm">Tổng nợ chưa trả</span><b class="num" id="debtTot">0 đ</b><span class="sm">Xem từng tháng ›</span></button><button class="eye" aria-label="Ẩn hoặc hiện số nợ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle class="e1" cx="12" cy="12" r="3"/><path class="e2" d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
   <label class="up"><input type="file" id="file" accept="image/*" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Thêm hóa đơn</label>
@@ -384,7 +400,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 22:15</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 11/12 22:25</p>
 </section>
 </div>
 
@@ -394,41 +410,30 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
 .pin{font-size:30px;letter-spacing:.6em;text-align:center;padding-left:.6em;min-height:60px;margin-top:10px}
 </style>
 <style>
-.masc{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:flex-end;gap:4px;pointer-events:none}
-.masc>*{pointer-events:auto}
-.mbody{width:76px;height:92px;padding:0;border:0;background:none;min-height:0;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.masc{display:flex;align-items:center;gap:8px;margin:14px 0 12px;min-height:96px}
+.mbody{flex:none;width:80px;height:96px;padding:0;border:0;background:none;min-height:0;animation:bob 1.5s ease-in-out infinite;transform-origin:50% 95%}
 .mbody svg{width:100%;height:100%;overflow:visible}
-.m-eyes{animation:blink 4.2s infinite;transform-origin:40px 34px}
-.m-arm-r{transform-origin:66px 50px}
-.masc.talk .m-arm-r{animation:wave 1s ease-in-out infinite}
-.masc.jump .mbody{animation:jump .55s ease-in-out 3}
-@keyframes bob{50%{transform:translateY(-5px) rotate(-2deg)}}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes wave{50%{transform:rotate(-28deg)}}
-@keyframes jump{40%{transform:translateY(-22px) scale(1.04,.96)}70%{transform:translateY(0) scale(1.06,.92)}}
-.bub{position:relative;max-width:min(230px,62vw);margin-bottom:58px;padding:10px 30px 10px 12px;border-radius:14px 14px 4px 14px;background:var(--panel);border:2px solid var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:14px;line-height:1.35;cursor:pointer;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.m-eyes{animation:blink 3.2s infinite;transform-origin:40px 34px}
+.m-arm-r{transform-origin:66px 50px;animation:wave .9s ease-in-out infinite}
+.m-arm-l{transform-origin:14px 50px;animation:wavel 1.8s ease-in-out infinite}
+.masc.talk .mbody{animation:hype .7s ease-in-out infinite}
+.masc.talk .m-arm-r,.masc.talk .m-arm-l{animation-duration:.35s}
+.masc.jump .mbody{animation:jump .7s cubic-bezier(.3,1.6,.5,1) 3}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-5deg)}25%{transform:translateY(-12px) rotate(0)}50%{transform:translateY(0) rotate(5deg) scale(1.04,.96)}75%{transform:translateY(-12px) rotate(0)}}
+@keyframes hype{0%,100%{transform:translateY(0) rotate(-10deg) scale(1)}30%{transform:translateY(-18px) rotate(8deg) scale(.95,1.06)}60%{transform:translateY(0) rotate(10deg) scale(1.08,.9)}80%{transform:translateY(-8px) rotate(-6deg)}}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes wave{50%{transform:rotate(-40deg)}}
+@keyframes wavel{50%{transform:rotate(30deg)}}
+@keyframes jump{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(-34px) rotate(200deg) scale(1.1)}80%{transform:translateY(0) rotate(360deg) scale(1.12,.86)}100%{transform:rotate(360deg)}}
+.bub{position:relative;flex:1;max-width:340px;padding:10px 30px 10px 12px;border-radius:14px 14px 14px 4px;background:var(--panel);border:2px solid var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.14);font-size:15px;line-height:1.35;cursor:pointer;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.bub.idle{border-color:var(--line);box-shadow:none;color:var(--mute);font-size:14px;cursor:default}
 .bub b{color:var(--brick)}
-.bub::after{content:"";position:absolute;right:-9px;bottom:8px;border:8px solid transparent;border-left-color:var(--ink);border-right:0}
+.bub::before{content:"";position:absolute;left:-10px;bottom:12px;border:8px solid transparent;border-right-color:var(--ink);border-left:0}
+.bub.idle::before{border-right-color:var(--line)}
 .bubx{position:absolute;top:2px;right:2px;width:26px;height:26px;min-height:0;padding:0;border:0;background:none;color:var(--mute);font-size:18px;line-height:1}
-@keyframes pop{from{transform:scale(.6) translateY(10px);opacity:0}}
-.wrap{padding-bottom:120px}
+.bub.idle .bubx{display:none}
+@keyframes pop{from{transform:scale(.6) translateX(-10px);opacity:0}}
 </style>
-<div class="masc" id="mascot" hidden>
-  <div class="bub" id="bub" hidden role="status"><span id="bubTxt"></span><button class="bubx" id="bubX" aria-label="Ẩn lời nhắn">×</button></div>
-  <button class="mbody" id="mBody" aria-label="Xem thông báo"><svg viewBox="0 0 80 96" aria-hidden="true">
-  <ellipse cx="40" cy="92" rx="22" ry="3.5" fill="rgba(0,0,0,.18)"/>
-  <g class="m-arm-l"><path d="M14 50 Q4 46 6 36" stroke="#141210" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-  <g class="m-arm-r"><path d="M66 50 Q77 44 74 33" stroke="#141210" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-  <path d="M14 10 Q14 5 19 5 H61 Q66 5 66 10 V78 L60 84 L54 78 L48 84 L42 78 L36 84 L30 78 L24 84 L18 78 L14 82 Z" fill="#fffdf6" stroke="#141210" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M14 10 Q14 5 19 5 H61 Q66 5 66 10 V16 H14 Z" fill="#c8371e"/>
-  <g class="m-eyes"><ellipse cx="31" cy="34" rx="3.6" ry="4.6" fill="#141210"/><ellipse cx="49" cy="34" rx="3.6" ry="4.6" fill="#141210"/>
-  <circle cx="32.2" cy="32.4" r="1.2" fill="#fff"/><circle cx="50.2" cy="32.4" r="1.2" fill="#fff"/></g>
-  <ellipse cx="24" cy="44" rx="4" ry="2.4" fill="#f4a08a" opacity=".8"/><ellipse cx="56" cy="44" rx="4" ry="2.4" fill="#f4a08a" opacity=".8"/>
-  <path d="M34 44 Q40 50 46 44" stroke="#141210" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  <path d="M24 58 H56 M24 65 H48" stroke="#d4cec5" stroke-width="2.5" stroke-linecap="round"/>
-  <text x="40" y="74" text-anchor="middle" font-size="7" font-weight="700" fill="#178a3c" font-family="system-ui">₫</text>
-</svg></button>
-</div>
 <div class="dlg" id="whoDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wT"><div class="card">
   <h3 id="wT">Bạn là ai?</h3><p class="mute" style="margin:0 0 6px">Chọn một lần, máy này sẽ nhớ.</p>
   <div class="acts" style="flex-direction:column"><button class="pri" id="wMe" style="min-height:54px;font-size:17px"></button><button id="wOt" style="min-height:54px;font-size:17px"></button></div>
@@ -939,14 +944,15 @@ $('#toNoti').onclick=()=>go('noti');
 /* ---------- mascot ---------- */
 let mLastN=-1,mHidden=-1;
 function mascot(n){const m=$('#mascot');m.hidden=S.view!=='list'||!S.ready;if(m.hidden)return;
-  const show=n>0&&mHidden!==n;$('#bub').hidden=!show;m.classList.toggle('talk',show);
+  const show=n>0&&mHidden!==n;$('#bub').hidden=false;$('#bub').classList.toggle('idle',!show);m.classList.toggle('talk',show);
+  if(!show){const h=new Date().getHours(),me=esc(S.who==='other'?S.names.other:S.names.me);$('#bubTxt').innerHTML=(h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối')+' '+me+'! Chưa có hóa đơn mới nào.'}
   if(show){const nw=S.bills.filter(isNew).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)),who=esc(S.who==='other'?S.names.me:S.names.other),b=nw[0];
     $('#bubTxt').innerHTML=n===1?`Ê! <b>${who}</b> vừa ${b.createdAt&&(b.updatedAt||0)-b.createdAt<1000?'thêm':'cập nhật'} ${b.kind==='loan'?'khoản mượn':b.kind==='rent'?'tiền trọ':'hóa đơn'} <b>${esc(b.store||'mới')}</b> đó. Chạm mình để xem nha!`
       :`Ê! <b>${who}</b> vừa cập nhật <b>${n} hóa đơn</b> đó. Chạm mình để xem nha!`}
   if(n>mLastN&&mLastN>=0&&n>0){m.classList.remove('jump');void m.offsetWidth;m.classList.add('jump');setTimeout(()=>m.classList.remove('jump'),1800)}
   mLastN=n}
-$('#mBody').onclick=()=>{const n=S.bills.filter(isNew).length;if(n===1){const b=S.bills.find(isNew);S.month=b.date.slice(0,7);go('bill',b.id)}else go('noti')};
-$('#bub').onclick=e=>{if(e.target.id==='bubX'){mHidden=S.bills.filter(isNew).length;render();return}$('#mBody').click()};
+$('#mBody').onclick=()=>{const n=S.bills.filter(isNew).length;if(!n){const m=$('#mascot');m.classList.remove('jump');void m.offsetWidth;m.classList.add('jump');setTimeout(()=>m.classList.remove('jump'),2200);return}if(n===1){const b=S.bills.find(isNew);S.month=b.date.slice(0,7);go('bill',b.id)}else go('noti')};
+$('#bub').onclick=e=>{if(e.target.id==='bubX'){mHidden=S.bills.filter(isNew).length;render();return}if(!$('#bub').classList.contains('idle'))$('#mBody').click()};
 $('#notiAll').onclick=()=>{S.bills.forEach(markSeen);render()};
 $('#notiList').addEventListener('click',e=>{const b=e.target.closest('[data-nb]');if(!b)return;const x=allBills().find(y=>y.id===b.dataset.nb);if(x){S.month=x.date.slice(0,7);go('bill',x.id)}});
 $('#saveNames').onclick=async()=>{const n={me:$('#nMe').value.trim()||'Tôi',other:$('#nOt').value.trim()||'Đối phương'};try{await setNames(n);S.names=n;render();status('Đã lưu tên.');log('Đổi tên thành '+n.me+' và '+n.other,{view:'set'})}catch(e){status('Không lưu được tên.')}};
