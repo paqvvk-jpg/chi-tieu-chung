@@ -441,7 +441,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px">Xoá toàn bộ hóa đơn và số nợ các tháng cũ. Tên hai người và mã PIN được giữ lại. Không hoàn tác được.</p>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll">Reset toàn bộ dữ liệu</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:05</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 12/12 02:10</p>
 </section>
 </div>
 
@@ -755,7 +755,7 @@ function render(){setTimeout(hydrate,0);{const n=S.bills.filter(isNew).length;do
     $('#ledger').innerHTML=[...LG.rows].reverse().map((r,i)=>r.t==='p'?`<tr class="pay${i===0?' top1':''}"><td>${N} đã trả<small>${esc(dl(r.date))}</small></td><td class="num">−${fmt(r.amt)}</td><td class="num">${dm(r.run)}</td></tr>`
       :`<tr${i===0?' class="top1"':''}><td>${ml(r.m)}<small>${r.cur?'đang tính, còn cộng thêm':r.isM?'nhập tay':'từ hóa đơn'}</small></td><td class="num">+${fmt(r.amt)}</td><td class="num">${dm(r.run)}</td></tr>`).join('')+(LG.opening?`<tr><td>Nợ từ trước</td><td></td><td class="num">${dm(LG.opening)}</td></tr>`:'')}
   if(S.view==='log'){let last='';const td=today();
-    $('#logList').innerHTML=S.log.length?S.log.map(e=>{const d=new Date(e.at),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    const LL=S.log.filter(e=>!(S.who==='other'&&((e.ref&&e.ref.visit)||/ mở app$/.test(e.text||''))));$('#logList').innerHTML=LL.length?LL.map(e=>{const d=new Date(e.at),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
       const hd=k!==last?`<div class="lgd">${k===td?'Hôm nay':WD[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}</div>`:'';last=k;
       const w=e.who==='me'||e.who==='other'?`<span class="who ${e.who}">${esc(e.who==='me'?S.names.me:S.names.other)}</span>`:'';
       const r=e.ref||{},has=r.bill||r.view,gone=false;
@@ -973,7 +973,7 @@ $('#whoSwitch').onclick=async()=>{if(S.who==='other'){if(!S.pin){status('Chưa c
 /* ---------- presence: log when Hào opens the app ---------- */
 function visit(){if(S.who!=='other'||!db)return;const now=Date.now();let last=0;try{last=+localStorage.getItem('ctc-lastvisit')||0}catch(e){}
   db.doc('meta/presence').set({other:now},{merge:true}).catch(()=>{});
-  if(now-last>30*60000){try{localStorage.setItem('ctc-lastvisit',String(now))}catch(e){}log(S.names.other+' mở app',{view:'list'})}}
+  if(now-last>30*60000){try{localStorage.setItem('ctc-lastvisit',String(now))}catch(e){}log(S.names.other+' mở app',{view:'list',visit:1})}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.ready)visit()});
 function renderSetExtra(){$('#whoNow').textContent=S.who==='other'?S.names.other:S.who==='me'?S.names.me:'Chưa chọn';
   $('#whoSwitch').textContent=S.who==='other'?'Tôi là '+S.names.me+' (cần mã PIN)':'Chuyển sang chế độ '+S.names.other;
