@@ -21,7 +21,7 @@
    PICTURE: the list of dated receipts; inside, two big figures "Tôi chịu / Đối phương chịu"
    COLOUR and TYPE: stone ground, black ink, brick for the other person's share; Schibsted Grotesk
    LAYOUT: one centred column (max 640px), views swap in place with a back button */
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#eeeae4);--mute:light-dark(#686259,#a59d92);--line:light-dark(#d4cec5,#3a352f);--brick:light-dark(#c8371e,#ec5b40);--sh:light-dark(#2f9e5e,#3fbf74);--soft:light-dark(#f4f2ee,#2a2622);--bhx:light-dark(#178a3c,#3cbf66);--shp:light-dark(#e8461f,#ff6a3d);--wat:light-dark(#1d6ed8,#4f97ff);--cgv:light-dark(#c4121a,#ff4b52);--loan:light-dark(#7a3fc0,#b583f5);--kfm:light-dark(#a86a00,#f0b030);--rent:light-dark(#0e7f86,#3cc4cc)}
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#eeeae4);--mute:light-dark(#686259,#a59d92);--line:light-dark(#d4cec5,#3a352f);--brick:light-dark(#c8371e,#ec5b40);--sh:light-dark(#2f9e5e,#3fbf74);--soft:light-dark(#f4f2ee,#2a2622);--bhx:light-dark(#178a3c,#3cbf66);--shp:light-dark(#e8461f,#ff6a3d);--wat:light-dark(#1d6ed8,#4f97ff);--cgv:light-dark(#c4121a,#ff4b52);--loan:light-dark(#7a3fc0,#b583f5);--kfm:light-dark(#a86a00,#f0b030);--cho:light-dark(#b42d7c,#ee6fb6);--rent:light-dark(#0e7f86,#3cc4cc)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -87,7 +87,7 @@ label.up svg{width:26px;height:26px}
 .row .o{font-size:13px;color:var(--mute)}
 .row .t{text-align:right}.row .t small{display:block;font-size:12px;color:var(--mute);white-space:nowrap}.row .t b{font-size:19px;font-weight:700;color:var(--brick)}.row .t::after{content:" ›";color:var(--mute)}
 .row{border-left:5px solid transparent;padding-left:10px}
-.row.bhx{border-left-color:var(--bhx)}.row.bhx .day b{color:var(--bhx)}
+.row.bhx{border-left-color:var(--bhx)}.row.cho{border-left-color:var(--cho)}.row.cho .s{white-space:normal;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-height:1.3}.row.cho .day b{color:var(--cho)}.tag.cho{background:var(--cho)}.seg button.cho[aria-pressed=true]{background:var(--cho);color:#fff}.row.bhx .day b{color:var(--bhx)}
 .row.shopee{border-left-color:var(--shp)}.row.shopee .day b{color:var(--shp)}
 .row.nuoc{border-left-color:var(--wat)}.row.nuoc .day b{color:var(--wat)}
 .row.cgv{border-left-color:var(--cgv)}.row.cgv .day b{color:var(--cgv)}
@@ -237,7 +237,7 @@ input[readonly]{background:var(--soft);border-color:transparent}
     <div class="scan" id="scan" hidden><img id="prev" alt="Ảnh hóa đơn"><p id="scanMsg"></p></div>
     <div class="two"><div><label for="fDate">Ngày mua</label><input id="fDate" type="date"><p class="dwarn" id="fDateW" hidden></p></div><div><label for="fStore">Nơi mua</label><input id="fStore" placeholder="Siêu thị, chợ…" maxlength="60"></div></div>
     <label>Nguồn</label>
-    <div class="seg" id="srcSeg" role="group" aria-label="Nguồn hóa đơn"><button class="bhx" data-src="bhx">BHX</button><button class="shopee" data-src="shopee">Shopee</button><button class="nuoc" data-src="nuoc">Nước thùng</button><button class="cgv" data-src="cgv">CGV</button><button class="kfm" data-src="kfm">Kingfood</button><button class="khac" data-src="">Mua ngoài</button></div>
+    <div class="seg" id="srcSeg" role="group" aria-label="Nguồn hóa đơn"><button class="bhx" data-src="bhx">BHX</button><button class="shopee" data-src="shopee">Shopee</button><button class="nuoc" data-src="nuoc">Nước thùng</button><button class="cgv" data-src="cgv">CGV</button><button class="kfm" data-src="kfm">Kingfood</button><button class="cho" data-src="cho">Chợ</button><button class="khac" data-src="">Mua ngoài</button></div>
     <h3 class="qh">Ai chịu chi phí cho từng món?</h3>
     <div class="modes"><button data-mode="both">Chia đôi tất cả</button><button data-mode="other">Tất cả của <span class="nOther">Đối phương</span></button><button data-mode="me">Tất cả của <span class="nMe">Tôi</span></button></div>
     <p class="hint" id="aiNote" hidden>Giá do AI đọc từ hóa đơn nên không sửa được. Nếu sai, hãy chụp lại ảnh rõ hơn.</p>
@@ -494,7 +494,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     </div>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll" disabled>Xoá mục đã chọn</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 13/12 11:30</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 13/12 11:40</p>
 </section>
 </div>
 
@@ -580,9 +580,9 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const vn=n=>n?(+n).toLocaleString('vi-VN'):'';
-const SRC={bhx:'BHX',shopee:'Shopee',nuoc:'Nước thùng',cgv:'CGV',kfm:'Kingfood',loan:'Tiền mượn',rent:'Tiền trọ'};
-const detect=t=>{t=t||'';return /b[aá]ch\s*h[oó]a\s*xanh|\bbhx\b/i.test(t)?'bhx':/shopee/i.test(t)?'shopee':/king\s*food/i.test(t)?'kfm':/\bcgv\b/i.test(t)?'cgv':/n[uư][oớ]c\s*th[uù]ng/i.test(t)?'nuoc':''};
-const srcOf=b=>typeof b.src==='string'?b.src:detect(b.store);
+const SRC={bhx:'BHX',shopee:'Shopee',nuoc:'Nước thùng',cgv:'CGV',kfm:'Kingfood',cho:'Chợ',loan:'Tiền mượn',rent:'Tiền trọ'};
+const detect=t=>{t=t||'';return /b[aá]ch\s*h[oó]a\s*xanh|\bbhx\b/i.test(t)?'bhx':/shopee/i.test(t)?'shopee':/king\s*food/i.test(t)?'kfm':/\bcgv\b/i.test(t)?'cgv':/(^|[^\p{L}])ch[oợ]([^\p{L}]|$)/iu.test(t)?'cho':/n[uư][oớ]c\s*th[uù]ng/i.test(t)?'nuoc':''};
+const srcOf=b=>typeof b.src==='string'?(b.src||(detect(b.store)==='cho'?'cho':'')):detect(b.store);
 function renderSrc(){if(F)document.querySelectorAll('#srcSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.src===(F.src||'')))}
 const WD=['CN','Th 2','Th 3','Th 4','Th 5','Th 6','Th 7'];
 function money(s){s=String(s||'').trim().toLowerCase().replace(/\s|đ|vnd/g,'');if(!s)return 0;let m=1;
@@ -861,11 +861,11 @@ function render(){setTimeout(hydrate,0);queueMicrotask(lockUI);{const n=S.bills.
   if(S.view==='set'){renderSetExtra();renderAI()}
   if(S.view==='list'){
     const cnt=k=>k==='all'?bs.length:bs.filter(b=>srcOf(b)===k).length;
-    $('#chips').innerHTML=[['all','Tất cả',''],['bhx','BHX','var(--bhx)'],['shopee','Shopee','var(--shp)'],['nuoc','Nước thùng','var(--wat)'],['cgv','CGV','var(--cgv)'],['kfm','Kingfood','var(--kfm)'],['loan','Tiền mượn','var(--loan)'],['rent','Tiền trọ','var(--rent)'],['','Mua ngoài, nhập tay','']].map(([k,l,c])=>`<button data-filter="${k}" aria-pressed="${S.filter===k}"${c?` style="--c:${c}"`:''}>${k==='all'?'':'<i></i>'}${l} <span class="num">${cnt(k)}</span></button>`).join('');
+    $('#chips').innerHTML=[['all','Tất cả',''],['bhx','BHX','var(--bhx)'],['shopee','Shopee','var(--shp)'],['nuoc','Nước thùng','var(--wat)'],['cgv','CGV','var(--cgv)'],['kfm','Kingfood','var(--kfm)'],['cho','Chợ','var(--cho)'],['loan','Tiền mượn','var(--loan)'],['rent','Tiền trọ','var(--rent)'],['','Mua ngoài, nhập tay','']].map(([k,l,c])=>`<button data-filter="${k}" aria-pressed="${S.filter===k}"${c?` style="--c:${c}"`:''}>${k==='all'?'':'<i></i>'}${l} <span class="num">${cnt(k)}</span></button>`).join('');
     const fb=S.filter==='all'?bs:bs.filter(b=>srcOf(b)===S.filter);
     $('#days').innerHTML=fb.length?fb.map(b=>{const c=calc(b),L=dLabel(b.date),src=srcOf(b);
       return `<button class="row ${src}" data-open="${esc(b.id)}"><span class="day"><b class="num">${L.d}<i>/${+b.date.slice(5,7)}</i></b><span>${L.wd}</span></span>
-        <span><span class="s" style="display:block">${isNew(b)?'<span class="newtag">MỚI</span>':''}${src?`<span class="tag ${src}">${SRC[src]}</span>`:''}${esc(b.store||'Hóa đơn')}</span><span class="o">${b.kind==='loan'?`${b.note?esc(b.note):'Cho mượn'}`:`${b.items.length} món · tổng bill <span class="num">${fmt(c.net)}</span>`}</span></span>
+        <span><span class="s" style="display:block">${isNew(b)?'<span class="newtag">MỚI</span>':''}${src?`<span class="tag ${src}">${SRC[src]}</span>`:''}${src==='cho'&&b.items&&b.items.length?esc(b.items.map(i=>i.name).filter(Boolean).join(', ')):esc(b.store||'Hóa đơn')}</span><span class="o">${b.kind==='loan'?`${b.note?esc(b.note):'Cho mượn'}`:`${b.items.length} món · tổng bill <span class="num">${fmt(c.net)}</span>`}</span></span>
         <span class="t"><small>${b.kind==='loan'?N+' mượn':'Chi tiêu của '+N}</small><b class="num">${fmt(c.owes)}</b></span></button>`}).join('')
       :!isRecent(S.month)&&!S.old[S.month]?'<p class="empty">Đang tải hóa đơn tháng này…</p>':bs.length?'<p class="empty">Không có hóa đơn nào thuộc nhóm này trong tháng.</p>':`<p class="empty">Chưa có hóa đơn nào trong tháng ${+m}.<br>Bấm "Thêm hóa đơn" và chụp ảnh, AI sẽ tách các món giúp bạn.</p>`}
   const LB=S.view==='bill'&&allBills().find(x=>x.id===S.cur);if(LB)markSeen(LB);
@@ -904,7 +904,7 @@ function render(){setTimeout(hydrate,0);queueMicrotask(lockUI);{const n=S.bills.
       <div class="vlab">${mm.map(k=>`<span>T${+k.slice(5)}</span>`).join('')}</div>`;
     $('#vsel').innerHTML=`Tháng ${+sel.slice(5)}/${sel.slice(0,4)}: ${N} chịu <b class="num">${fmt(val(sel))}</b>`;
     const groups={};monthBills().forEach(b=>{const k=srcOf(b)||'khac',c=calc(b);groups[k]=groups[k]||{net:0,owes:0,n:0};groups[k].net+=c.net;groups[k].owes+=c.owes;groups[k].n++});
-    const COLV={bhx:'var(--bhx)',shopee:'var(--shp)',nuoc:'var(--wat)',cgv:'var(--cgv)',kfm:'var(--kfm)',loan:'var(--loan)',rent:'var(--rent)',khac:'var(--mute)'},NAMES={...SRC,khac:'Mua ngoài'};
+    const COLV={bhx:'var(--bhx)',shopee:'var(--shp)',nuoc:'var(--wat)',cgv:'var(--cgv)',kfm:'var(--kfm)',cho:'var(--cho)',loan:'var(--loan)',rent:'var(--rent)',khac:'var(--mute)'},NAMES={...SRC,khac:'Mua ngoài'};
     const gl=Object.entries(groups).sort((a,b)=>b[1].net-a[1].net),gm=Math.max(...gl.map(g=>g[1].net),1);
     $('#hbars').innerHTML=gl.length?gl.map(([k,g])=>`<div class="hb" title="${esc(NAMES[k]||k)}: ${fmt(g.net)} · ${g.n} hóa đơn"><span class="nm"><i style="background:${COLV[k]||'var(--sh)'}"></i>${esc(NAMES[k]||k)}</span><span class="tr"><i style="width:${(g.net/gm*100).toFixed(1)}%;background:${COLV[k]||'var(--sh)'}"></i></span><span class="v num">${fmt(g.net)}<small>${N} ${fmt(g.owes)}</small></span></div>`).join('')
       :'<p class="empty">Chưa có hóa đơn nào trong tháng này.</p>'}
@@ -1341,7 +1341,7 @@ $('#namesBox').addEventListener('toggle',()=>{$('#nMe').value=S.names.me;$('#nOt
 const libs={};
 function loadLib(src,ok){if(ok())return Promise.resolve();if(libs[src])return libs[src];
   return libs[src]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>res();sc.onerror=()=>{delete libs[src];rej(new Error('Không tải được thư viện'))};document.head.appendChild(sc)})}
-const COL={bhx:'#178a3c',shopee:'#e8461f',nuoc:'#1d6ed8',cgv:'#c4121a',kfm:'#a86a00',loan:'#7a3fc0',rent:'#0e7f86'};
+const COL={bhx:'#178a3c',shopee:'#e8461f',nuoc:'#1d6ed8',cgv:'#c4121a',kfm:'#a86a00',cho:'#b42d7c',loan:'#7a3fc0',rent:'#0e7f86'};
 function buildReport(){const[y,m]=S.month.split('-'),t=totals(),N=esc(S.names.other),M=esc(S.names.me);
   const bs=monthBills().slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.updatedAt||0)-(b.updatedAt||0));
   const days={};bs.forEach(b=>(days[b.date]=days[b.date]||[]).push(b));const LG=ledger(),now=new Date();
