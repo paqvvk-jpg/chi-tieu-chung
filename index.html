@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chi tiêu chung</title>
 <meta name="theme-color" content="#171513">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chi tiêu">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>try{var tm=localStorage.getItem("ctc-theme");if(tm==="light"||tm==="dark")document.documentElement.dataset.theme=tm}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -482,7 +489,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     </div>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll" disabled>Xoá mục đã chọn</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 13/12 10:50</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 13/12 11:10</p>
 </section>
 </div>
 
@@ -720,6 +727,7 @@ const aiErr=e=>e&&e.code==='nokey'?'Chưa có API key Gemini (vào Cài đặt �
 
 /* ---------- views ---------- */
 /* Lịch sử trình duyệt: nút Back của điện thoại quay về màn trước thay vì thoát web. */
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 S.hd=0;try{history.replaceState({v:'list',d:0},'')}catch(e){}
 addEventListener('popstate',e=>{const st=e.state||{v:'list',d:0};S.hd=st.d||0;const dl=$('#dlg');if(dl&&!dl.hidden){const n=$('#dNo');if(n)n.click()}go(st.v||'list',st.id,true)});
 function go(v,id,pop){
@@ -993,6 +1001,9 @@ $('#save').onclick=async()=>{
   if(!items.length||items.some(i=>!i.owner)){status('Chọn ai chịu cho mọi món có giá.');return}
   if(!F.date){status('Chọn ngày cho hóa đơn.');return}
   if(isLocked(F.date)){status(lockMsg(F.date));return}
+  if(!F.id){const net=items.reduce((a,i)=>a+(+i.amount||0),0)+money(F.fee)-money(F.discount),st=F.store.trim().toLowerCase();
+    const dup=allBills().find(x=>x.date===F.date&&x.items&&Math.abs(calc(x).net-net)<1&&((x.store||'').trim().toLowerCase()===st||(F.src&&srcOf(x)===F.src)));
+    if(dup&&!await askYes('Có thể bị trùng','Ngày '+F.date.split('-').reverse().join('/')+' đã có hóa đơn '+(dup.store||'')+' cùng tổng '+fmt(calc(dup).net)+'. Bạn vẫn muốn lưu thêm hóa đơn này?','Vẫn lưu','Không lưu'))return}
   $('#save').disabled=true;
   if(F.blob&&!F.img&&!local){F.img=await saveImg(F.blob);if(!F.img)status('Không lưu được ảnh, vẫn lưu hóa đơn.')}
   const isNew=!F.id;
@@ -1030,6 +1041,9 @@ function askPin(title,msg){return new Promise(res=>{const d=$('#dlg'),i=$('#dPin
   const end=v=>{d.hidden=true;$('#dOk').onclick=$('#dNo').onclick=i.onkeydown=null;res(v)};
   const ok=()=>{if(!/^\d{4}$/.test(i.value)){$('#dErr').textContent='Mã PIN gồm đúng 4 chữ số.';return}end(i.value)};
   $('#dOk').onclick=ok;$('#dNo').onclick=()=>end(null);i.onkeydown=e=>{if(e.key==='Enter')ok();if(e.key==='Escape')end(null)}})}
+function askYes(title,msg,okLab='Đồng ý',noLab='Huỷ'){return new Promise(res=>{const d=$('#dlg'),i=$('#dPin'),o=$('#dOk'),n=$('#dNo'),lo=o.textContent,ln=n.textContent;
+  $('#dT').textContent=title;$('#dMsg').textContent=msg;$('#dErr').textContent='';i.hidden=true;o.textContent=okLab;n.textContent=noLab;d.hidden=false;setTimeout(()=>o.focus(),50);
+  const end=v=>{d.hidden=true;i.hidden=false;o.textContent=lo;n.textContent=ln;o.onclick=n.onclick=null;res(v)};o.onclick=()=>end(true);n.onclick=()=>end(false)})}
 async function hashPin(p){const t='chi-tieu-chung:'+p;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
   catch(e){let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return 'x'+h.toString(16)}}
 async function savePin(h){if(local){S.pin=h;lsSave();render();return}await db.doc('meta/pin').set({hash:h})}
@@ -1099,8 +1113,8 @@ async function makeBackup(withImg){const out={app:'chi-tieu-chung',version:2,at:
 $('#bkSave').onclick=async()=>{const b=$('#bkSave');b.disabled=true;b.textContent='Đang sao lưu…';
   try{const data=await makeBackup($('#bkImg').checked),d=new Date(),name='Sao luu chi tieu '+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+pad(d.getMinutes())+'.json';
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),f=new File([blob],name,{type:'application/json'}),mobile=matchMedia('(pointer:coarse)').matches&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if(mobile&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name})}catch(er){if(er&&er.name==='AbortError'){b.disabled=false;b.textContent='Sao lưu ngay';return}throw er}}
-    else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    if(mobile&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});f.shared=1}catch(er){if(er&&er.name==='AbortError'){b.disabled=false;b.textContent='Sao lưu ngay';return}if(er&&er.name!=='NotAllowedError')throw er}}
+    if(!f.shared){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
     if(db)await db.doc('meta/backup').set({at:Date.now(),bills:data.bills.length});log('Sao lưu dữ liệu: '+data.bills.length+' hóa đơn',{view:'set'})}
   catch(er){status('Sao lưu chưa xong: '+(er&&er.message||er))}b.disabled=false;b.textContent='Sao lưu ngay'};
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1171,7 +1185,8 @@ $('#toNoti').onclick=()=>go('noti');
 $('#toStats').onclick=()=>go('stats');
 $('#vbars').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.statSel=b.dataset.m;render()});
 $('#lockBox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!db&&!local)return;const m=S.month,mo=+m.slice(5)+'/'+m.slice(0,4);
-  try{if(b.id==='lockM'){const L={...(S.locks||{}),[m]:{at:Date.now(),by:S.who||'me'}};if(local){S.locks=L;render()}else await db.doc('meta/locks').set({months:L});log('Chốt sổ tháng '+mo,{view:'month'})}
+  try{if(b.id==='lockM'){const L={...(S.locks||{}),[m]:{at:Date.now(),by:S.who||'me'}};if(local){S.locks=L;render()}else await db.doc('meta/locks').set({months:L});log('Chốt sổ tháng '+mo,{view:'month'});
+      if(await askYes('Sao lưu luôn?','Tháng '+mo+' đã chốt. Sao lưu dữ liệu bây giờ để cất vào Drive cho chắc?','Sao lưu','Để sau'))$('#bkSave').click()}
     else if(b.id==='unlockM'){if(!await needPin('Mở chốt tháng '+mo,'Mở chốt để sửa hóa đơn tháng này. Nhập mã PIN.'))return;const L={...(S.locks||{})};delete L[m];if(local){S.locks=L;render()}else await db.doc('meta/locks').set({months:L});log('Mở chốt tháng '+mo,{view:'month'})}}
   catch(er){status('Không cập nhật được: '+(er&&er.message||er))}});
 $('#aiPing').onclick=async()=>{const b=$('#aiPing');if(!aiKey()){status('Chưa có API key.');return}b.disabled=true;b.textContent='Đang kiểm tra…';
