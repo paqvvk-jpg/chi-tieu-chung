@@ -440,6 +440,11 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     <p class="hint" style="font-size:14px;margin:0 0 8px">"Theo máy" sẽ đổi theo cài đặt sáng/tối của điện thoại hoặc máy tính. Chỉ áp dụng trên máy này.</p>
     <div class="seg" id="themeSeg" role="group" aria-label="Nền sáng hoặc tối"><button data-theme-v="auto">Theo máy</button><button data-theme-v="light">Sáng</button><button data-theme-v="dark">Tối</button></div>
   </div>
+  <div class="card names" id="instCard">
+    <h3 style="margin:0 0 6px">Cài lên màn hình chính</h3>
+    <p class="hint" id="instMsg" style="font-size:14px;margin:0 0 8px"></p>
+    <button class="pri" id="instBtn" hidden>Cài app</button>
+  </div>
   <div class="card names">
     <h3 style="margin:0 0 6px">Mascot</h3>
     <p class="hint" style="font-size:14px;margin:0 0 8px">Bản 3D đẹp hơn nhưng nặng hơn. Máy yếu hoặc muốn tiết kiệm pin thì chọn Đơn giản hoặc Ẩn.</p>
@@ -489,7 +494,7 @@ label.up2{display:flex;align-items:center;justify-content:center;gap:8px;min-hei
     </div>
     <div class="acts" style="margin-top:10px"><button class="danger" id="resetAll" disabled>Xoá mục đã chọn</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 13/12 11:10</p>
+  <p class="hint" style="text-align:center;margin-top:18px">Phiên bản 13/12 11:30</p>
 </section>
 </div>
 
@@ -728,6 +733,14 @@ const aiErr=e=>e&&e.code==='nokey'?'Chưa có API key Gemini (vào Cài đặt �
 /* ---------- views ---------- */
 /* Lịch sử trình duyệt: nút Back của điện thoại quay về màn trước thay vì thoát web. */
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let instEv=null;
+function instUI(){const m=$('#instMsg'),b=$('#instBtn');if(!m)return;const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(standalone){m.textContent='Bạn đang mở bằng app đã cài.';b.hidden=true;return}
+  b.hidden=!instEv;m.textContent=instEv?'Bấm nút dưới để thêm biểu tượng app ra màn hình chính.':ios?'Trên iPhone: mở bằng Safari, bấm nút Chia sẻ (ô vuông có mũi tên), chọn "Thêm vào MH chính".':'Bấm nút ⋮ của trình duyệt, chọn "Thêm vào màn hình chính" hoặc "Cài đặt ứng dụng". Nếu chưa thấy, tải lại trang rồi thử lại.'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instUI()});
+addEventListener('appinstalled',()=>{instEv=null;instUI();status('Đã cài app ra màn hình chính.')});
+$('#instBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;instUI()};
+setTimeout(instUI,0);
 S.hd=0;try{history.replaceState({v:'list',d:0},'')}catch(e){}
 addEventListener('popstate',e=>{const st=e.state||{v:'list',d:0};S.hd=st.d||0;const dl=$('#dlg');if(dl&&!dl.hidden){const n=$('#dNo');if(n)n.click()}go(st.v||'list',st.id,true)});
 function go(v,id,pop){
